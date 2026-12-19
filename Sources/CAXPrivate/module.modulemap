@@ -1,0 +1,5 @@
+module CAXPrivate [system] {
+    header "shim.h"
+    link framework "ApplicationServices"
+    export *
+}
