@@ -2,6 +2,7 @@
 import AppKit
 import Combine
 import KeepAwakeKit
+import NookCore
 import SwiftUI
 
 /// Status item #1: the Nook glyph (Keep Awake icon while active); click opens the Nook popover.

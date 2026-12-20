@@ -94,15 +94,23 @@ public final class KeepAwakeFeature: ObservableObject {
         activeIcon = Self.menuBarIcon(active: active, icon: icon, tint: tint)
     }
 
-    /// The status-item image: nil while idle; the chosen SF Symbol while active,
+    /// The status-item image: nil while idle; the chosen icon while active,
     /// tinted with the chosen color, or a template image for "No color".
     static func menuBarIcon(active: Bool, icon: KeepAwakeActiveIcon, tint: KeepAwakeIconTint) -> NSImage? {
         guard active else { return nil }
-        return symbolImage(icon: icon, tint: tint, pointSize: 15)
+        return iconImage(icon: icon, tint: tint, pointSize: 15)
     }
 
-    static func symbolImage(icon: KeepAwakeActiveIcon, tint: KeepAwakeIconTint, pointSize: CGFloat) -> NSImage? {
-        guard let base = NSImage(systemSymbolName: icon.symbol, accessibilityDescription: "Keep Awake on: \(icon.title)")
+    /// `pointSize` is the SF Symbol size; the Nook mark is drawn on a square `pointSize * 1.2` wide.
+    static func iconImage(icon: KeepAwakeActiveIcon, tint: KeepAwakeIconTint, pointSize: CGFloat) -> NSImage? {
+        let description = "Keep Awake on: \(icon.title)"
+        if let style = icon.glyphStyle {
+            let image = NookGlyph.image(size: (pointSize * 1.2).rounded(), style: style, tint: tint.color)
+            image.accessibilityDescription = description
+            return image
+        }
+        guard let symbol = icon.symbol,
+              let base = NSImage(systemSymbolName: symbol, accessibilityDescription: description)
         else { return nil }
         var config = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)
         if let color = tint.color {

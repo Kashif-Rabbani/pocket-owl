@@ -5,33 +5,49 @@ import AppKit
 import Combine
 import NookCore
 
+/// Nook-mark variants first, then SF Symbols. An unknown stored value (e.g. the old "tray") falls back to `.nook`.
 enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
-    case tray, coffee, eye, moon, lightbulb
+    case nook, nookSolid, nookMeter, nookNight, nookGlow
+    case coffee, eye, moon, lightbulb
 
     var id: String { rawValue }
 
-    var symbol: String {
+    /// Non-nil for the Nook-mark variants.
+    var glyphStyle: NookGlyph.Style? {
         switch self {
-        case .tray: "tray.fill"
+        case .nook: .classic
+        case .nookSolid: .solid
+        case .nookMeter: .meter
+        case .nookNight: .night
+        case .nookGlow: .glow
+        case .coffee, .eye, .moon, .lightbulb: nil
+        }
+    }
+
+    /// Non-nil for the SF Symbol icons.
+    var symbol: String? {
+        switch self {
         case .coffee: "cup.and.saucer.fill"
         case .eye: "eye.fill"
         case .moon: "moon.fill"
         case .lightbulb: "lightbulb.fill"
+        default: nil
         }
     }
 
     var title: String {
         switch self {
-        case .tray: "Nook"
+        case .nook: "Nook"
+        case .nookSolid: "Nook solid"
+        case .nookMeter: "Nook meter"
+        case .nookNight: "Nook night"
+        case .nookGlow: "Nook glow"
         case .coffee: "Coffee"
         case .eye: "Eye"
         case .moon: "Moon"
         case .lightbulb: "Lightbulb"
         }
     }
-
-    /// The menu-bar symbol while idle.
-    static let idleSymbol = "tray.fill"
 }
 
 enum KeepAwakeIconTint: String, CaseIterable, Identifiable {
@@ -98,7 +114,7 @@ enum KeepAwakeKeys {
             return dict
         })
 
-    static let activeIcon = SettingKey<KeepAwakeActiveIcon>.enumeration("keepAwake.activeIcon", default: .tray)
+    static let activeIcon = SettingKey<KeepAwakeActiveIcon>.enumeration("keepAwake.activeIcon", default: .nook)
     static let iconTint = SettingKey<KeepAwakeIconTint>.enumeration("keepAwake.iconTint", default: .orange)
     static let allowDisplaySleep = SettingKey<Bool>.bool("keepAwake.allowDisplaySleep", default: false)
     static let startOnLaunch = SettingKey<Bool>.bool("keepAwake.startOnLaunch", default: false)

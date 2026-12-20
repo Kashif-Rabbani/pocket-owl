@@ -3,6 +3,7 @@
 import AppKit
 import ClipboardKit
 import KeepAwakeKit
+import NookCore
 import MemoryKit
 import StorageKit
 import SwiftUI

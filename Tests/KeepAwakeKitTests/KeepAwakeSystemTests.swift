@@ -100,7 +100,7 @@ final class KeepAwakeSystemTests: XCTestCase {
     func testDefaults() {
         let (prefs, _) = makePrefs()
         XCTAssertEqual(prefs[KeepAwakeKeys.duration], 60)
-        XCTAssertEqual(prefs[KeepAwakeKeys.activeIcon], .tray)
+        XCTAssertEqual(prefs[KeepAwakeKeys.activeIcon], .nook)
         XCTAssertEqual(prefs[KeepAwakeKeys.iconTint], .orange)
         XCTAssertEqual(prefs[KeepAwakeKeys.batteryCutoff], 10)
         XCTAssertEqual(prefs[KeepAwakeKeys.jiggleInterval], 5)
@@ -124,7 +124,7 @@ final class KeepAwakeSystemTests: XCTestCase {
         XCTAssertEqual(prefs[KeepAwakeKeys.batteryCutoff], 10)
         XCTAssertEqual(prefs[KeepAwakeKeys.powerGrace], 0)
         XCTAssertEqual(prefs[KeepAwakeKeys.jiggleInterval], 5)
-        XCTAssertEqual(prefs[KeepAwakeKeys.activeIcon], .tray)
+        XCTAssertEqual(prefs[KeepAwakeKeys.activeIcon], .nook)
         XCTAssertEqual(prefs[KeepAwakeKeys.iconTint], .orange)
         XCTAssertFalse(prefs[KeepAwakeKeys.lidClosed])
         XCTAssertEqual(prefs[KeepAwakeKeys.untilTime], 0)
@@ -180,7 +180,10 @@ final class KeepAwakeSystemTests: XCTestCase {
     func testMenuBarIconNilWhenIdleTintedWhenActive() {
         XCTAssertNil(KeepAwakeFeature.menuBarIcon(active: false, icon: .coffee, tint: .green))
         for icon in KeepAwakeActiveIcon.allCases {
-            XCTAssertNotNil(NSImage(systemSymbolName: icon.symbol, accessibilityDescription: nil), icon.symbol)
+            XCTAssertTrue((icon.symbol == nil) != (icon.glyphStyle == nil), "exactly one source: \(icon)")
+            if let symbol = icon.symbol {
+                XCTAssertNotNil(NSImage(systemSymbolName: symbol, accessibilityDescription: nil), symbol)
+            }
             let tinted = KeepAwakeFeature.menuBarIcon(active: true, icon: icon, tint: .green)
             XCTAssertNotNil(tinted)
             XCTAssertEqual(tinted?.isTemplate, false, "a colored icon must not be a template")
@@ -190,8 +193,12 @@ final class KeepAwakeSystemTests: XCTestCase {
         XCTAssertEqual(plain?.isTemplate, true, "No color follows the menu bar")
         XCTAssertNil(KeepAwakeIconTint.none.color)
         XCTAssertEqual(KeepAwakeIconTint.allCases.count, 6)
-        XCTAssertEqual(KeepAwakeActiveIcon.allCases.map(\.symbol),
-                       ["tray.fill", "cup.and.saucer.fill", "eye.fill", "moon.fill", "lightbulb.fill"])
+        XCTAssertEqual(KeepAwakeActiveIcon.allCases.compactMap(\.symbol),
+                       ["cup.and.saucer.fill", "eye.fill", "moon.fill", "lightbulb.fill"])
+        XCTAssertEqual(KeepAwakeActiveIcon.allCases.compactMap(\.glyphStyle), NookGlyph.Style.allCases)
+        let mark = KeepAwakeFeature.menuBarIcon(active: true, icon: .nook, tint: .orange)
+        XCTAssertEqual(mark?.size, NSSize(width: 18, height: 18), "same size as the idle mark")
+        XCTAssertEqual(KeepAwakeFeature.menuBarIcon(active: true, icon: .nookNight, tint: .none)?.isTemplate, true)
     }
 
     @MainActor

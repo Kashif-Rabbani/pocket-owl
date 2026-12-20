@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Active menu-bar icon (5 SF Symbols) and its color (6 choices).
+// Active menu-bar icon (5 Nook-mark variants, 4 SF Symbols) and its color (6 choices).
 import SwiftUI
 
 struct KeepAwakeIconPicker: View {
@@ -11,14 +11,17 @@ struct KeepAwakeIconPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             header("Active icon", value: icon.title)
-            HStack(spacing: 6) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
                 ForEach(KeepAwakeActiveIcon.allCases) { choice in
                     Button {
                         prefs[KeepAwakeKeys.activeIcon] = choice
                     } label: {
-                        Image(systemName: choice.symbol)
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(tint.color.map { Color(nsColor: $0) } ?? Color.primary)
+                        Group {
+                            if let image = KeepAwakeFeature.iconImage(icon: choice, tint: tint, pointSize: 13) {
+                                Image(nsImage: image).renderingMode(tint.color == nil ? .template : .original)
+                            }
+                        }
+                            .foregroundStyle(Color.primary)
                             .frame(maxWidth: .infinity, minHeight: 26)
                             .background(tile(selected: choice == icon))
                             .contentShape(Rectangle())
