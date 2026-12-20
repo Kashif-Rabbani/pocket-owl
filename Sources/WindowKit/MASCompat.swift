@@ -141,7 +141,7 @@ class MASShortcutValidator: NSObject {
             guard (hotKey[kHISymbolicHotKeyEnabled] as? Bool) == true,
                   (hotKey[kHISymbolicHotKeyCode] as? Int) == shortcut.keyCode,
                   let mods = hotKey[kHISymbolicHotKeyModifiers] as? Int,
-                  UInt32(mods) & UInt32(cmdKey | optionKey | controlKey | shiftKey) == wantedMods
+                  UInt32(truncatingIfNeeded: mods) & UInt32(cmdKey | optionKey | controlKey | shiftKey) == wantedMods
             else { continue }
             explanation?.pointee = "This combination is used by a macOS system shortcut." as NSString
             return true

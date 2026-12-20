@@ -1,8 +1,45 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Minimal shell created by T0: starts nothing yet. T7 wires the features.
 import AppKit
+import ClipboardKit
+import KeepAwakeKit
+import MemoryKit
+import NookCore
+import WindowKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    func applicationDidFinishLaunching(_ notification: Notification) {}
+    private let log = Log.make("app")
+    private var statusItem: StatusItemController?
+    private var quitHooksRan = false
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard !Self.anotherInstanceRunning() else {
+            log.notice("another instance is running; exiting")
+            NSApp.terminate(nil)
+            return
+        }
+        KeepAwakeFeature.shared.start()
+        statusItem = StatusItemController()  // item #1
+        MemoryFeature.shared.start()         // item #2
+        ClipboardFeature.shared.start()
+        WindowFeature.shared.start()         // requests Accessibility itself
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        // Runs for footer Quit, logout and shutdown. Skipped when another instance made us exit early.
+        guard statusItem != nil, !quitHooksRan else { return }
+        quitHooksRan = true
+        KeepAwakeFeature.shared.prepareForQuit()
+        ClipboardFeature.shared.prepareForQuit()
+        WindowFeature.shared.stop()
+    }
+
+    /// True when another process with our bundle identifier is already running.
+    /// Unbundled runs (`swift run`) have no identifier and skip the check.
+    static func anotherInstanceRunning() -> Bool {
+        guard let id = Bundle.main.bundleIdentifier else { return false }
+        let me = ProcessInfo.processInfo.processIdentifier
+        return NSRunningApplication.runningApplications(withBundleIdentifier: id)
+            .contains { $0.processIdentifier != me && !$0.isTerminated }
+    }
 }

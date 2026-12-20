@@ -54,12 +54,12 @@ extension Defaults {
         
         // Size cap: legitimate configs are ~tens of KB; refuse anything that
         // looks abusive (defense against OOM via a giant config file).
-        if let attrs = try? FileManager.default.attributesOfItem(atPath: fileUrl.path),
-           let size = attrs[.size] as? NSNumber, size.intValue > 1_048_576 {
-            return
-        }
-        
-        guard let jsonString = try? String(contentsOf: fileUrl, encoding: .utf8),
+        // Read through one handle with a hard cap, so the size check and the read
+        // can't disagree (file swapped or growing in between).
+        guard let handle = try? FileHandle(forReadingFrom: fileUrl) else { return }
+        defer { try? handle.close() }
+        guard let data = try? handle.read(upToCount: 1_048_577), data.count <= 1_048_576,
+              let jsonString = String(data: data, encoding: .utf8),
               let config = convert(jsonString: jsonString) else { return }
 
         for availableDefault in Defaults.array {
@@ -70,7 +70,10 @@ extension Defaults {
         
         for action in WindowAction.active {
             let importedShortcut = config.shortcuts[action.name] ?? action.aliasName.flatMap { config.shortcuts[$0] }
-            if let importedShortcut, importedShortcut.keyCode >= 0 {
+            if let importedShortcut, importedShortcut.keyCode >= 0,
+               Defaults.allowAnyShortcut.enabled || MouseButtonShortcut.isMouseButton(importedShortcut.toMASSHortcut())
+                || MASShortcutValidator().isShortcutValid(importedShortcut.toMASSHortcut()) {
+                // An invalid import (e.g. a bare letter) would swallow that key system-wide.
                 let shortcut = importedShortcut.toMASSHortcut()
                 let dictValue = dictTransformer.reverseTransformedValue(shortcut)
                 UserDefaults.standard.setValue(dictValue, forKey: action.name)

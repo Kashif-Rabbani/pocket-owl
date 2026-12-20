@@ -323,7 +323,13 @@ class ShortcutManager {
     }
 
     @objc private func userDefaultsChanged(_ notification: Notification) {
-        reloadShortcutBindingsIfNeeded()
+        // Any UserDefaults instance may post this from any thread; hotkey binding
+        // and shortcutIdentities are main-thread only.
+        if Thread.isMainThread {
+            reloadShortcutBindingsIfNeeded()
+        } else {
+            DispatchQueue.main.async { [weak self] in self?.reloadShortcutBindingsIfNeeded() }
+        }
     }
 
     private func reloadShortcutBindingsIfNeeded() {
