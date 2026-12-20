@@ -25,8 +25,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/clipboard-panel.png" width="640" alt="Clipboard history panel with a search field, entries grouped by day, a preview and source information">
+  <img src="docs/assets/popover-light.png" width="300" alt="The Pocket Owl popover in light mode with Keep Awake running: timers, window layouts, clipboard, memory and storage cards">
+  &nbsp;
+  <img src="docs/assets/popover-dark.png" width="300" alt="The Pocket Owl popover in dark mode, idle">
 </p>
+<p align="center"><sub>Clipboard rows are blurred in these screenshots.</sub></p>
 
 Keep Awake, a RAM monitor, a disk card with a storage analyzer, window snapping and clipboard history usually take five apps.
 Pocket Owl keeps only those features, behind one owl in the menu bar, and leaves out everything that talks to the internet.
@@ -39,7 +42,12 @@ Pocket Owl keeps only those features, behind one owl in the menu bar, and leaves
 - **Keep going with the lid closed.** For long jobs on a closed MacBook. Turned off again on quit and after a crash.
 - **Battery protection.** Stops a forgotten session at a battery level you choose.
 - **Optional extras.** A global shortcut, a start-on-launch switch, letting the display sleep, and a small pointer nudge for apps that watch for idle time.
-- **Owl status icon.** Six owl styles (plus coffee, eye, moon and bulb). The owl changes when Keep Awake is on.
+- **Owl status icon.** Six owl styles (plus coffee, eye, moon and bulb) in your choice of color. The owl changes when Keep Awake is on.
+- **Automation.** Start when an external display or power is connected, or while chosen apps run; pause while the Mac is locked.
+
+<p align="center">
+  <img src="docs/assets/keep-awake.png" width="340" alt="Keep Awake options: timers, owl icon styles and colors, automation and the closed-lid switch">
+</p>
 
 ### Memory
 
@@ -54,11 +62,19 @@ Pocket Owl keeps only those features, behind one owl in the menu bar, and leaves
 - **Safe cleanup.** Nothing is deleted unless you select it and confirm, and it goes to the Trash.
 - **Copy prompt for Claude.** Copies a summary of the scan (with `~` paths, never your user name) to ask an assistant what is safe to remove. Nothing is sent anywhere.
 
+<p align="center">
+  <img src="docs/assets/memory-storage.png" width="420" alt="Memory and storage cards: RAM pressure, the menu-bar RAM switch, disk usage and the Analyze storage button">
+</p>
+
 ### Windows
 
 - **Snap with shortcuts.** Halves, thirds, quarters, maximize, center, next display, and more, with 16 shortcuts you can change.
 - **Layout grid in the popover.** One click moves the window you were using.
 - **Drag to the edges** to snap, with the usual size and gap settings.
+
+<p align="center">
+  <img src="docs/assets/settings-windows.png" width="640" alt="Windows settings listing layout shortcuts such as Left, Right, Top, Bottom and the corners">
+</p>
 
 ### Clipboard history
 
@@ -69,12 +85,20 @@ Pocket Owl keeps only those features, behind one owl in the menu bar, and leaves
 - **Encrypted on disk** with a key kept in your Keychain. Copies from password managers are never saved. You choose how many entries to keep and for how long.
 
 <p align="center">
+  <img src="docs/assets/clipboard-panel.png" width="640" alt="Clipboard history panel with a search field, entries grouped by day, a preview and source information">
+</p>
+
+<p align="center">
   <img src="docs/assets/clipboard-multiselect.png" width="640" alt="Clipboard history with three entries selected and the actions for all of them">
 </p>
 
 ### Settings
 
 Light, dark or match the system; a solid or translucent popover; launch at login; an optional Dock icon; and a search field to find any setting.
+
+<p align="center">
+  <img src="docs/assets/settings-general.png" width="640" alt="Pocket Owl Settings in dark mode: grouped sidebar, launch at login, Dock icon, appearance, menu bar and permissions">
+</p>
 
 ## Install
 
