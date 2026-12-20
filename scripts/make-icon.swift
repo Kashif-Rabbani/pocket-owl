@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Draws the Pocket Owl app icon (an owl peeking out of a pocket) and writes the AppIcon.appiconset PNGs + Contents.json.
+// Draws the Pocket Owl app icon (the menu-bar owl, amber on the dark plate) and writes the AppIcon.appiconset PNGs + Contents.json.
 // Run once; the output is committed:
 //   swift scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset
 import CoreGraphics
@@ -52,66 +52,35 @@ func master() -> CGImage {
     }
     ctx.restoreGState()
 
-    func box(_ rect: CGRect, _ hex: UInt32, radius: CGFloat = 48) {
-        ctx.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
-        ctx.setFillColor(color(hex))
-        ctx.fillPath()
-    }
     func disc(_ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat, _ hex: UInt32) {
         ctx.setFillColor(color(hex))
         ctx.fillEllipse(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
     }
-    // Owl head with ear tufts, peeking out of a pocket.
+    // The menu-bar owl (OwlGlyph, 18 pt grid) scaled up: one solid shape, so it reads at 16 px.
+    let k: CGFloat = 32, ox: CGFloat = 512 - 9 * k, oy: CGFloat = 524 - 9.2 * k
+    func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * k, y: oy + y * k) }
     let head = CGMutablePath()
-    head.move(to: CGPoint(x: 280, y: 226))                                   // left tuft
-    head.addLine(to: CGPoint(x: 512, y: 372))                                // V brow
-    head.addLine(to: CGPoint(x: 744, y: 226))                                // right tuft
-    head.addQuadCurve(to: CGPoint(x: 776, y: 470), control: CGPoint(x: 776, y: 320))
-    head.addLine(to: CGPoint(x: 776, y: 760))
-    head.addLine(to: CGPoint(x: 248, y: 760))
-    head.addLine(to: CGPoint(x: 248, y: 470))
-    head.addQuadCurve(to: CGPoint(x: 280, y: 226), control: CGPoint(x: 248, y: 320))
+    head.move(to: p(2.3, 1.7))
+    head.addLine(to: p(9, 5.4))
+    head.addLine(to: p(15.7, 1.7))
+    head.addCurve(to: p(16.6, 9), control1: p(16.5, 3.8), control2: p(16.6, 6.2))
+    head.addCurve(to: p(9, 16.7), control1: p(16.6, 13.6), control2: p(13.2, 16.7))
+    head.addCurve(to: p(1.4, 9), control1: p(4.8, 16.7), control2: p(1.4, 13.6))
+    head.addCurve(to: p(2.3, 1.7), control1: p(1.4, 6.2), control2: p(1.5, 3.8))
     head.closeSubpath()
     ctx.addPath(head)
-    ctx.setFillColor(color(0xC9D3DD))
+    ctx.setFillColor(color(0xFFB23E))
     ctx.fillPath()
-    // Face discs, eyes (amber iris, dark pupil, catch light), beak.
-    disc(398, 500, 118, 0xF2F5F7)
-    disc(626, 500, 118, 0xF2F5F7)
-    disc(398, 500, 76, 0xFFB23E)
-    disc(626, 500, 76, 0xFFB23E)
-    disc(406, 508, 40, 0x1B2530)
-    disc(618, 508, 40, 0x1B2530)
-    disc(420, 486, 13, 0xFFFFFF)
-    disc(632, 486, 13, 0xFFFFFF)
+    for x: CGFloat in [6, 12] {
+        let c = p(x, 9.6)
+        disc(c.x, c.y, 2.45 * k, 0xFFFFFF)
+        disc(c.x + 0.25 * k, c.y + 0.2 * k, 1.05 * k, 0x1B2530)
+    }
     let beak = CGMutablePath()
-    beak.move(to: CGPoint(x: 478, y: 590))
-    beak.addLine(to: CGPoint(x: 546, y: 590))
-    beak.addLine(to: CGPoint(x: 512, y: 648))
-    beak.closeSubpath()
+    beak.move(to: p(8.1, 12.5)); beak.addLine(to: p(9.9, 12.5)); beak.addLine(to: p(9, 14.1)); beak.closeSubpath()
     ctx.addPath(beak)
-    ctx.setFillColor(color(0xE0891E))
+    ctx.setFillColor(color(0x1B2530))
     ctx.fillPath()
-    // Pocket: flat top edge across the owl's chest, rounded bottom, stitched seam.
-    let pocket = CGRect(x: 214, y: 640, width: 596, height: 200)
-    let pocketPath = CGMutablePath()
-    pocketPath.move(to: CGPoint(x: pocket.minX, y: pocket.minY))
-    pocketPath.addLine(to: CGPoint(x: pocket.maxX, y: pocket.minY))
-    pocketPath.addLine(to: CGPoint(x: pocket.maxX, y: pocket.maxY - 110))
-    pocketPath.addQuadCurve(to: CGPoint(x: pocket.maxX - 110, y: pocket.maxY), control: CGPoint(x: pocket.maxX, y: pocket.maxY))
-    pocketPath.addLine(to: CGPoint(x: pocket.minX + 110, y: pocket.maxY))
-    pocketPath.addQuadCurve(to: CGPoint(x: pocket.minX, y: pocket.maxY - 110), control: CGPoint(x: pocket.minX, y: pocket.maxY))
-    pocketPath.closeSubpath()
-    ctx.addPath(pocketPath)
-    ctx.setFillColor(color(0x3A4B5E))
-    ctx.fillPath()
-    ctx.setStrokeColor(color(0x6B7C8F))
-    ctx.setLineWidth(10)
-    ctx.setLineCap(.round)
-    ctx.setLineDash(phase: 0, lengths: [26, 22])
-    ctx.move(to: CGPoint(x: pocket.minX + 34, y: pocket.minY + 34))
-    ctx.addLine(to: CGPoint(x: pocket.maxX - 34, y: pocket.minY + 34))
-    ctx.strokePath()
     guard let image = ctx.makeImage() else { fatalError("no image") }
     return image
 }

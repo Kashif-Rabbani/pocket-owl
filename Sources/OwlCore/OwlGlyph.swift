@@ -1,26 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Pocket Owl mark: an owl head with ear tufts and two eyes, pupils lit. Drawn in code.
-// Styles are variations of the same owl, used by Keep Awake's active icon.
+// Pocket Owl mark: an owl head with ear tufts, big round eyes and a beak. Drawn in code.
+// The menu bar shows it untinted while idle and in the chosen color while Keep Awake runs.
 import AppKit
 
 public enum OwlGlyph {
     public enum Style: String, CaseIterable, Sendable {
-        /// Outlined head, lit pupils. The idle mark.
-        case classic
-        /// Filled head, open eyes, lit pupils.
+        /// Filled head. Untinted: see-through eyes (the idle mark). Tinted: head in the tint, white eyes.
         case solid
-        /// Outlined head, one eye open, the other winking.
-        case wink
-        /// Outlined head, crescent-moon pupils, lit.
-        case night
-        /// Everything lit: filled head, open eyes, lit pupils.
-        case glow
+        /// Outlined head, eyes in the tint.
+        case outline
     }
 
     /// Geometry on an 18 pt square, scaled to `size`.
     /// `tint` nil: template image (the menu bar colors it). Otherwise the lit parts use `tint`
     /// and the rest `labelColor`, resolved at draw time so it follows the menu bar's appearance.
-    public static func image(size: CGFloat = 18, style: Style = .classic, tint: NSColor? = nil) -> NSImage {
+    public static func image(size: CGFloat = 18, style: Style = .solid, tint: NSColor? = nil) -> NSImage {
         let image = NSImage(size: NSSize(width: size, height: size), flipped: true) { _ in
             let s = size / 18
             let base = tint == nil ? NSColor.black : NSColor.labelColor
@@ -39,8 +33,9 @@ public enum OwlGlyph {
             head.lineJoinStyle = .round
             head.lineWidth = 1.25 * s
 
-            let eyes = [p(5.95, 9.4), p(12.05, 9.4)]
-            let eyeR = 3.05 * s, pupilR = 1.35 * s
+            // Big solid eyes, no rings: they must read at 18 pt in the menu bar.
+            let eyes = [p(6, 9.6), p(12, 9.6)]
+            let eyeR = 2.45 * s
             func circle(_ c: NSPoint, _ r: CGFloat) -> NSBezierPath {
                 NSBezierPath(ovalIn: NSRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
             }
@@ -49,64 +44,29 @@ public enum OwlGlyph {
                 path.fill()
                 NSGraphicsContext.current?.compositingOperation = .sourceOver
             }
-            func eyeRing(_ c: NSPoint, _ color: NSColor) {
-                let ring = circle(c, eyeR - 0.55 * s)
-                ring.lineWidth = 1.1 * s
-                color.set()
-                ring.stroke()
-            }
-            func pupil(_ c: NSPoint) {
-                lit.set()
-                circle(c, pupilR).fill()
-            }
+            head.lineWidth = 1.5 * s
 
             switch style {
-            case .classic, .wink, .night:
+            case .solid:
+                lit.set()
+                head.fill()
+                eyes.forEach { knockOut(circle($0, eyeR)) }
+                if tint != nil {
+                    NSColor.white.set()
+                    eyes.forEach { circle($0, eyeR).fill() }
+                }
+            case .outline:
                 base.set()
                 head.stroke()
-                if style == .wink {
-                    eyeRing(eyes[0], base)
-                    pupil(eyes[0])
-                    let lid = NSBezierPath()
-                    lid.move(to: NSPoint(x: eyes[1].x - 2.1 * s, y: eyes[1].y))
-                    lid.curve(to: NSPoint(x: eyes[1].x + 2.1 * s, y: eyes[1].y),
-                              controlPoint1: NSPoint(x: eyes[1].x - 1.2 * s, y: eyes[1].y + 1.6 * s),
-                              controlPoint2: NSPoint(x: eyes[1].x + 1.2 * s, y: eyes[1].y + 1.6 * s))
-                    lid.lineWidth = 1.25 * s
-                    lid.lineCapStyle = .round
-                    lit.set()
-                    lid.stroke()
-                } else {
-                    for c in eyes {
-                        eyeRing(c, base)
-                        if style == .night {
-                            // Crescent: inside the moon disc, even-odd with an offset disc.
-                            let moon = circle(c, 1.7 * s)
-                            NSGraphicsContext.saveGraphicsState()
-                            moon.addClip()
-                            let crescent = circle(c, 1.7 * s)
-                            crescent.append(circle(NSPoint(x: c.x + 0.95 * s, y: c.y - 0.75 * s), 1.35 * s))
-                            crescent.windingRule = .evenOdd
-                            lit.set()
-                            crescent.fill()
-                            NSGraphicsContext.restoreGraphicsState()
-                        } else {
-                            pupil(c)
-                        }
-                    }
-                }
-            case .solid, .glow:
-                (style == .glow ? lit : base).set()
-                head.fill()
-                for c in eyes { knockOut(circle(c, eyeR - 0.5 * s)) }
-                for c in eyes { pupil(c) }
+                lit.set()
+                eyes.forEach { circle($0, eyeR).fill() }
             }
             let beak = NSBezierPath()
             beak.move(to: p(8.1, 12.5))
             beak.line(to: p(9.9, 12.5))
             beak.line(to: p(9, 14.1))
             beak.close()
-            if style == .solid || style == .glow { knockOut(beak) } else { base.set(); beak.fill() }
+            if style == .solid { knockOut(beak); if tint != nil { NSColor.white.set(); beak.fill() } } else { base.set(); beak.fill() }
             return true
         }
         image.isTemplate = tint == nil

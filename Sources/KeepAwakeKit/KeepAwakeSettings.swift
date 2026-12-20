@@ -7,7 +7,7 @@ import OwlCore
 
 /// owl mark variants first, then SF Symbols. An unknown stored value (e.g. the old "tray") falls back to `.owl`.
 enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
-    case owl, owlSolid, owlWink, owlNight, owlGlow
+    case owl, owlOutline
     case coffee, eye, moon, lightbulb
 
     var id: String { rawValue }
@@ -15,11 +15,8 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
     /// Non-nil for the owl mark variants.
     var glyphStyle: OwlGlyph.Style? {
         switch self {
-        case .owl: .classic
-        case .owlSolid: .solid
-        case .owlWink: .wink
-        case .owlNight: .night
-        case .owlGlow: .glow
+        case .owl: .solid
+        case .owlOutline: .outline
         case .coffee, .eye, .moon, .lightbulb: nil
         }
     }
@@ -38,10 +35,7 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .owl: "Owl"
-        case .owlSolid: "Owl solid"
-        case .owlWink: "Owl wink"
-        case .owlNight: "Owl night"
-        case .owlGlow: "Owl glow"
+        case .owlOutline: "Owl outline"
         case .coffee: "Coffee"
         case .eye: "Eye"
         case .moon: "Moon"

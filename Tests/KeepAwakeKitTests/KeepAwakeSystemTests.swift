@@ -198,7 +198,7 @@ final class KeepAwakeSystemTests: XCTestCase {
         XCTAssertEqual(KeepAwakeActiveIcon.allCases.compactMap(\.glyphStyle), OwlGlyph.Style.allCases)
         let mark = KeepAwakeFeature.menuBarIcon(active: true, icon: .owl, tint: .orange)
         XCTAssertEqual(mark?.size, NSSize(width: 18, height: 18), "same size as the idle mark")
-        XCTAssertEqual(KeepAwakeFeature.menuBarIcon(active: true, icon: .owlNight, tint: .none)?.isTemplate, true)
+        XCTAssertEqual(KeepAwakeFeature.menuBarIcon(active: true, icon: .owlOutline, tint: .none)?.isTemplate, true)
     }
 
     @MainActor

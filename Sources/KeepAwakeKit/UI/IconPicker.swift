@@ -11,7 +11,7 @@ struct KeepAwakeIconPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             header("Active icon", value: icon.title)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 6), spacing: 6) {
                 ForEach(KeepAwakeActiveIcon.allCases) { choice in
                     Button {
                         prefs[KeepAwakeKeys.activeIcon] = choice
