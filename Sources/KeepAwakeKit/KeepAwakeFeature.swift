@@ -11,6 +11,8 @@ public final class KeepAwakeFeature: ObservableObject {
 
     /// nil = idle; tinted image when active.
     @Published public private(set) var activeIcon: NSImage?
+    /// Popover header text: "Awake · 42m left" or "Awake" while active, nil while idle.
+    @Published public private(set) var statusText: String?
 
     private var started = false
     private var cancellables: Set<AnyCancellable> = []
@@ -36,6 +38,16 @@ public final class KeepAwakeFeature: ObservableObject {
                 MainActor.assumeIsolated { self?.refreshIcon(active: active) }
             }
             .store(in: &cancellables)
+        manager.$isActive.combineLatest(manager.$endDate)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _, _ in MainActor.assumeIsolated { self?.refreshStatus() } }
+            .store(in: &cancellables)
+        // Keeps "42m left" current; assigns only when the text changes.
+        let timer = Timer(timeInterval: 15, repeats: true) { _ in
+            MainActor.assumeIsolated { KeepAwakeFeature.shared.refreshStatus() }
+        }
+        timer.tolerance = 5
+        RunLoop.main.add(timer, forMode: .common)
         HotKeyCenter.shared.bind(defaultsKey: KeepAwakeKeys.hotkey.name, defaults: prefs.store.defaults) {
             manager.toggle()
         }
@@ -57,6 +69,21 @@ public final class KeepAwakeFeature: ObservableObject {
     }
 
     private var lastIconState: String?
+
+    private func refreshStatus() {
+        let text = manager.isActive ? Self.statusText(active: true, endDate: manager.endDate, now: Date()) : nil
+        if text != statusText { statusText = text }
+    }
+
+    /// "Idle", "Awake", "Awake · 42m left" or "Awake · 1h 05m left". Partial minutes round up.
+    public static func statusText(active: Bool, endDate: Date?, now: Date) -> String {
+        guard active else { return "Idle" }
+        guard let endDate else { return "Awake" }
+        let remaining = endDate.timeIntervalSince(now)
+        let minutes = remaining.isFinite ? max(0, Int((remaining / 60).rounded(.up))) : 0
+        let left = minutes < 60 ? "\(minutes)m" : String(format: "%dh %02dm", minutes / 60, minutes % 60)
+        return "Awake · \(left) left"
+    }
 
     private func refreshIcon(active: Bool) {
         let icon = prefs[KeepAwakeKeys.activeIcon]

@@ -33,8 +33,10 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 if [ -d Resources/Assets.xcassets ]; then
     xcrun actool Resources/Assets.xcassets --compile "$APP/Contents/Resources" \
-        --platform macosx --minimum-deployment-target 14.0 \
+        --platform macosx --minimum-deployment-target 14.0 --app-icon AppIcon \
         --output-partial-info-plist "$STAGE/assets-partial.plist" >/dev/null
+    # The icon is served from Assets.car via CFBundleIconName; the extra .icns copy is not shipped.
+    rm -f "$APP/Contents/Resources/AppIcon.icns"
 fi
 
 if [ -n "${NOOK_SIGN_IDENTITY:-}" ]; then

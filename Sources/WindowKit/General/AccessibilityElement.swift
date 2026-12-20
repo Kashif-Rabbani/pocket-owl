@@ -385,7 +385,7 @@ class AccessibilityElement {
         return AccessibilityElement(pid)
     }
     
-    private var focusedWindowElement: AccessibilityElement? {
+    var focusedWindowElement: AccessibilityElement? {
         applicationElement?.getElementValue(.focusedWindow)
     }
     

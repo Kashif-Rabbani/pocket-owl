@@ -4,23 +4,30 @@ import Combine
 import KeepAwakeKit
 import SwiftUI
 
-/// Status item #1: Keep Awake icon; click opens the Keep Awake | Storage popover.
+/// Status item #1: the Nook glyph (Keep Awake icon while active); click opens the Nook popover.
 @MainActor
 final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let popover = NSPopover()
     private var iconSub: AnyCancellable?
+    /// The app that was frontmost before the popover opened; never Nook itself.
+    private var targetPID: pid_t?
 
     override init() {
         super.init()
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: PopoverView(
-            openSettings: { [weak self] in
+        let host = NSHostingController(rootView: PopoverView(
+            target: { [weak self] in self?.targetPID },
+            anchor: { [weak self] in self?.item.button },
+            dismiss: { [weak self] in self?.popover.performClose(nil) },
+            openSettings: { [weak self] tab in
                 self?.popover.performClose(nil)
-                SettingsWindowController.shared.show()
+                SettingsWindowController.shared.show(tab: tab)
             },
             quit: { NSApp.terminate(nil) }
         ))
+        host.sizingOptions = .preferredContentSize
+        popover.contentViewController = host
         item.button?.target = self
         item.button?.action = #selector(toggle(_:))
         item.button?.setAccessibilityLabel("Nook")
@@ -31,16 +38,14 @@ final class StatusItemController: NSObject {
             }
     }
 
-    private static let idleIcon: NSImage? = {
-        let image = NSImage(systemSymbolName: "tray.fill", accessibilityDescription: "Nook")
-        image?.isTemplate = true
-        return image
-    }()
+    private static let idleIcon = NookGlyph.image()
 
     @objc private func toggle(_ sender: Any?) {
         if popover.isShown {
             popover.performClose(sender)
         } else if let button = item.button {
+            let front = NSWorkspace.shared.frontmostApplication
+            targetPID = front?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? nil : front?.processIdentifier
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
         }

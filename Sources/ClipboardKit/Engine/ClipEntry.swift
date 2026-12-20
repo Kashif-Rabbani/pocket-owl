@@ -14,6 +14,17 @@ public enum ClipKind: String, Codable, CaseIterable, Sendable {
         case .color: "Color"
         }
     }
+
+    /// SF Symbol for compact rows.
+    public var symbol: String {
+        switch self {
+        case .text: "text.alignleft"
+        case .link: "link"
+        case .image: "photo"
+        case .file: "doc"
+        case .color: "paintpalette"
+        }
+    }
 }
 
 public struct ClipEntry: Identifiable, Codable, Sendable, Equatable {

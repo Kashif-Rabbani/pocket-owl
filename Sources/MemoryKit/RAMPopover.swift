@@ -24,9 +24,17 @@ final class RAMPopover: NSObject, NSPopoverDelegate {
         if popover.isShown {
             popover.performClose(sender)
         } else {
-            popover.show(relativeTo: sender.bounds, of: sender, preferredEdge: .minY)
-            popover.contentViewController?.view.window?.makeKey()
+            show(relativeTo: sender)
         }
+    }
+
+    func show(relativeTo view: NSView) {
+        popover.show(relativeTo: view.bounds, of: view, preferredEdge: .minY)
+        popover.contentViewController?.view.window?.makeKey()
+    }
+
+    func close() {
+        if popover.isShown { popover.performClose(nil) }
     }
 
     func popoverWillShow(_ notification: Notification) { model.sampler.start() }

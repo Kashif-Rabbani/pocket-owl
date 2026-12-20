@@ -37,8 +37,13 @@ final class SettingsWindowController: NSWindowController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    func show() {
-        (contentViewController as? SettingsTabsController)?.fitWindow(animate: false)
+    /// `tab` selects a tab by its title, e.g. "Shortcuts".
+    func show(tab: String? = nil) {
+        let tabs = contentViewController as? SettingsTabsController
+        if let tab, let tabs, let index = tabs.tabViewItems.firstIndex(where: { $0.label == tab }) {
+            tabs.selectedTabViewItemIndex = index
+        }
+        tabs?.fitWindow(animate: false)
         window?.center()
         NSApp.activate()
         showWindow(nil)

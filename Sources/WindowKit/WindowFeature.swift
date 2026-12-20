@@ -3,6 +3,7 @@
 // (MIT, (c) Ryan Hanson): config load, Accessibility wait, manager creation, MacTiling check.
 import AppKit
 import NookCore
+import SwiftUI
 
 @MainActor
 public final class WindowFeature {
@@ -46,6 +47,36 @@ public final class WindowFeature {
             SettingsTab(title: "Behavior", symbol: "slider.horizontal.3") { BehaviorSettingsViewController() },
             SettingsTab(title: "Window Settings", symbol: "macwindow") { AppSettingsViewController() },
         ]
+    }
+
+    /// The popover's 6x2 grid, in display order.
+    static let quickLayoutActions: [WindowAction] = [
+        .leftHalf, .rightHalf, .topHalf, .bottomHalf, .maximize, .almostMaximize,
+        .topLeft, .topRight, .bottomLeft, .bottomRight, .center, .restore,
+    ]
+
+    /// Popover grid. `target` returns the app that was frontmost before the popover opened.
+    public func quickLayoutView(target: @escaping () -> pid_t?, openShortcuts: @escaping () -> Void) -> AnyView {
+        AnyView(QuickLayoutView(actions: Self.quickLayoutActions, target: target, openShortcuts: openShortcuts) { [weak self] action, pid in
+            _ = self?.perform(action, onPID: pid)
+        })
+    }
+
+    /// A pid the popover may act on: not nil, not invalid and never Nook itself.
+    nonisolated static func validTarget(_ pid: pid_t?, ownPID: pid_t = ProcessInfo.processInfo.processIdentifier) -> pid_t? {
+        guard let pid, pid > 0, pid != ownPID else { return nil }
+        return pid
+    }
+
+    /// Runs `action` on the focused (else first) window of `pid`. Needs Accessibility.
+    /// Keeps focus where it is so the popover stays open. Returns false when nothing ran.
+    @discardableResult
+    func perform(_ action: WindowAction, onPID pid: pid_t?) -> Bool {
+        guard let pid = Self.validTarget(pid), Permissions.accessibilityTrusted, let windowManager else { return false }
+        let app = AccessibilityElement(pid)
+        guard let window = app.focusedWindowElement ?? app.windowElements?.first else { return false }
+        windowManager.execute(ExecutionParameters(action, windowElement: window, source: .menuItem, preservesFocus: true))
+        return true
     }
 
     /// Fitting beside a snapped window is the only move delegate left (cooperative resize is dropped).

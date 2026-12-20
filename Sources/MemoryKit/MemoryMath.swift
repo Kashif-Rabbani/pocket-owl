@@ -96,4 +96,10 @@ public enum MemoryMath {
         }
         return String(format: "%.0f KB", b / kb)
     }
+
+    /// "Pressure Normal · 13.0 / 16 GB" for the popover's Memory card.
+    public static func summary(_ usage: MemoryUsage) -> String {
+        let gb = 1024.0 * 1024 * 1024
+        return String(format: "Pressure %@ · %.1f / %.0f GB", usage.pressure.label, Double(usage.used) / gb, Double(usage.total) / gb)
+    }
 }

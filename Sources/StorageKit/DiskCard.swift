@@ -3,16 +3,13 @@
 // (UI/MenuPanel/DiskSection.swift). Rewritten for Nook, 2026.
 import SwiftUI
 
-/// "Disk usage" card: name, % bar, used / total, available, purgeable, "Analyze storage".
+/// Disk card (the popover section header names it): name, % bar, used / total, available, purgeable, "Analyze storage".
 struct DiskCard: View {
     let onAnalyze: () -> Void
     @State private var disk: DiskCapacity?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Disk usage")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
             if let disk {
                 VStack(alignment: .leading, spacing: 5) {
                     Label(disk.name, systemImage: "internaldrive")

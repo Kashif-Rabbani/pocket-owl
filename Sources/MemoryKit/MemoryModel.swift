@@ -17,6 +17,8 @@ final class MemoryModel: ObservableObject {
     @Published private(set) var processes: [ProcessItem] = []
     @Published var selected: pid_t?
     @Published private(set) var killing: pid_t?
+    /// Mirrors the "Show RAM in menu bar" setting.
+    @Published var menuBarItemVisible = true
 
     let sampler = ProcessSampler()
     private let terminator: ProcessTerminator

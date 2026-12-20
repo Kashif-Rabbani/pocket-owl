@@ -64,6 +64,20 @@ public final class ClipboardFeature {
         panel?.show()
     }
 
+    /// "⇧⌘Space", or nil when the history hotkey is off.
+    public var historyHotkeyText: String? { settings.hotkey?.displayString }
+
+    /// The popover's last few entries. Clicking one copies it and calls `dismiss`.
+    public func recentView(limit: Int = 3, dismiss: @escaping () -> Void) -> AnyView {
+        guard let store else {
+            return AnyView(RecentClipsUnavailable(message: startError ?? "Clipboard history is off."))
+        }
+        return AnyView(RecentClipsView(store: store, limit: limit) { entry in
+            Paster.copy(entry)
+            dismiss()
+        })
+    }
+
     private func pasteNextInSequence() {
         guard let sequence else { return }
         sequence.timeout = settings.sequenceTimeout

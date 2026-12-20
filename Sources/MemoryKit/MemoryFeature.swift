@@ -2,6 +2,7 @@
 // Facade (PLAN.md section 1). Owns status item #2 ("RAM 81%") and its popover.
 import AppKit
 import NookCore
+import SwiftUI
 
 @MainActor
 public final class MemoryFeature {
@@ -11,8 +12,43 @@ public final class MemoryFeature {
     private var label: MenuBarLabel?
     private var popover: RAMPopover?
     private var timer: Timer?
+    private var dismissHost: (() -> Void)?
+    private let settings: NookCore.Settings
 
-    private init() {}
+    /// "Show RAM in menu bar". Non-bool stored values fall back to on.
+    nonisolated static let showMenuBarItemKey = SettingKey<Bool>.bool("memory.showMenuBarItem", default: true)
+
+    private init(settings: NookCore.Settings = .shared) {
+        self.settings = settings
+        model.menuBarItemVisible = settings[Self.showMenuBarItemKey]
+    }
+
+    public var isMenuBarItemVisible: Bool { model.menuBarItemVisible }
+
+    /// Hides or shows status item #2 live and persists the choice. The item stays alive while hidden.
+    public func setMenuBarItemVisible(_ visible: Bool) {
+        if !visible { popover?.close() }
+        settings[Self.showMenuBarItemKey] = visible
+        model.menuBarItemVisible = visible
+        label?.item.isVisible = visible
+    }
+
+    /// Memory card for the Nook popover. `anchor` is Nook's own status button, used while item #2 is hidden.
+    public func compactView(anchor: @escaping () -> NSView?, dismiss: @escaping () -> Void) -> AnyView {
+        dismissHost = dismiss
+        return AnyView(MemoryCard(model: model, details: { [weak self] in self?.showDetails(anchoredTo: anchor()) },
+                                  setVisible: { [weak self] in self?.setMenuBarItemVisible($0) }))
+    }
+
+    /// Opens the RAM popup on item #2 when visible, else on `fallback`. Closes the Nook popover first.
+    public func showDetails(anchoredTo fallback: NSView?) {
+        let visible = model.menuBarItemVisible
+        dismissHost?()
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let view = visible ? self.label?.item.button : fallback else { return }
+            self.popover?.show(relativeTo: view)
+        }
+    }
 
     /// Owns status item #2 and its popover. Idempotent.
     public func start() {
@@ -21,6 +57,7 @@ public final class MemoryFeature {
         let popover = RAMPopover(model: model)
         label.item.button?.target = popover
         label.item.button?.action = #selector(RAMPopover.toggle(_:))
+        label.item.isVisible = model.menuBarItemVisible
         self.label = label
         self.popover = popover
         tick()

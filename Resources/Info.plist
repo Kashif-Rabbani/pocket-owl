@@ -8,6 +8,8 @@
 	<string>Nook</string>
 	<key>CFBundleExecutable</key>
 	<string>Nook</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
 	<string>app.nook.Nook</string>
 	<key>CFBundleInfoDictionaryVersion</key>

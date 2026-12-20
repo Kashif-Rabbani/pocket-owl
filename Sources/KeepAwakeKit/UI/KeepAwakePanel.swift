@@ -14,10 +14,6 @@ struct KeepAwakePanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("KEEP AWAKE")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .padding(.leading, 2)
             VStack(alignment: .leading, spacing: 10) {
                 headerRow
                 chips
