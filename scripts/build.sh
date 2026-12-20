@@ -50,7 +50,10 @@ if [ "$IDENTITY" = "-" ]; then
     echo "warning: ad-hoc signing; Accessibility and Keychain grants reset on every rebuild." >&2
 fi
 
-codesign --force --options runtime --timestamp=none --identifier app.nook.Nook --sign "$IDENTITY" "$APP"
+# Notarization needs a secure timestamp (asks Apple's timestamp server); local builds stay offline.
+TIMESTAMP="--timestamp=none"
+[ "${NOOK_RELEASE:-0}" = 1 ] && TIMESTAMP="--timestamp"
+codesign --force --options runtime "$TIMESTAMP" --identifier app.nook.Nook --sign "$IDENTITY" "$APP"
 
 mkdir -p build
 rm -rf build/Nook.app

@@ -15,6 +15,28 @@ Signing: `NOOK_SIGN_IDENTITY` if set (`-` = ad-hoc), else the first valid
 their Accessibility and Keychain grants on every rebuild. The app is signed with
 the hardened runtime and no entitlements.
 
+## Release
+
+    scripts/release.sh                  # -> build/Nook-<version>.dmg + .sha256, notarized and stapled
+    scripts/release.sh --skip-notarize  # sign only, to check the pipeline
+
+Runs from a clean tree only, after `scripts/check.sh` passes. One-time setup
+(nothing secret goes in the repo):
+
+1. Create a "Developer ID Application" certificate (Xcode > Settings > Accounts >
+   Manage Certificates > + > Developer ID Application). Only the account holder can.
+2. `xcrun notarytool store-credentials nook-notary --apple-id <apple id> --team-id <team id>`
+   with an app-specific password from account.apple.com. It is kept in your Keychain.
+
+The release is signed with a secure timestamp and uploaded to Apple's notary
+service; those are the only network calls, and only at release time. Publish the
+DMG and its `.sha256` on GitHub Releases. Bump `CFBundleShortVersionString` and
+`CFBundleVersion` in `Resources/Info.plist` first.
+
+Switching an installed copy from the Apple Development build to the Developer ID
+build changes its signature: macOS asks again for Accessibility, and the Keychain
+asks once whether Nook may read its clipboard key (choose Always Allow).
+
 ## Security
 
 - No networking code, updater, telemetry, URL scheme, XPC, or helper. Enforced by
