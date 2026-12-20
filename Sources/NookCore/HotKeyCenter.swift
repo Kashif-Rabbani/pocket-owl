@@ -7,14 +7,24 @@ import Carbon.HIToolbox
 public final class HotKeyCenter {
     public static let shared = HotKeyCenter()
 
+    /// Posted with a Bool object when any shortcut recorder starts or stops recording.
+    /// Same name WindowKit's recorders post, so every recorder suspends every hotkey.
+    public static let recordingNotification = Notification.Name("shortcutRecording")
+
     /// 'NOOK'
     nonisolated static let signature: OSType = 0x4E4F_4F4B
 
     private struct Entry {
         let carbonID: UInt32
         let ref: EventHotKeyRef
+        let shortcut: Shortcut
         let handler: @MainActor () -> Void
     }
+
+    /// While a recorder records, hotkeys are unregistered (a registered hotkey would swallow
+    /// the very key being recorded) and kept here until recording ends.
+    private var suspended: [String: (shortcut: Shortcut, handler: @MainActor () -> Void)]?
+    private var recordingObserver: NSObjectProtocol?
 
     private var entries: [String: Entry] = [:]
     private var idsByCarbonID: [UInt32: String] = [:]
@@ -22,12 +32,40 @@ public final class HotKeyCenter {
     private var handlerInstalled = false
     private var bindings: [String: (defaults: UserDefaults, current: Shortcut?, observer: NSObjectProtocol)] = [:]
 
-    private init() {}
+    private init() {
+        recordingObserver = NotificationCenter.default.addObserver(
+            forName: Self.recordingNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let recording = note.object as? Bool ?? false
+            MainActor.assumeIsolated { self?.setSuspended(recording) }
+        }
+    }
+
+    /// Unregisters every hotkey (true) or registers them again (false).
+    public func setSuspended(_ suspend: Bool) {
+        if suspend {
+            guard suspended == nil else { return }
+            suspended = entries.mapValues { ($0.shortcut, $0.handler) }
+            for entry in entries.values { UnregisterEventHotKey(entry.ref) }
+            entries.removeAll()
+            idsByCarbonID.removeAll()
+        } else {
+            guard let saved = suspended else { return }
+            suspended = nil
+            for (id, item) in saved { register(id: id, shortcut: item.shortcut, handler: item.handler) }
+        }
+    }
+
+    public var isSuspended: Bool { suspended != nil }
 
     /// Registers (or replaces) the hotkey for `id`. Returns false if the system refused it.
     @discardableResult
     public func register(id: String, shortcut: Shortcut, handler: @escaping @MainActor () -> Void) -> Bool {
         unregister(id: id)
+        if suspended != nil {
+            suspended?[id] = (shortcut, handler)
+            return true
+        }
         guard installHandlerIfNeeded() else { return false }
         let carbonID = nextCarbonID
         nextCarbonID &+= 1
@@ -37,12 +75,13 @@ public final class HotKeyCenter {
             EventHotKeyID(signature: Self.signature, id: carbonID),
             GetApplicationEventTarget(), 0, &ref)
         guard status == noErr, let ref else { return false }
-        entries[id] = Entry(carbonID: carbonID, ref: ref, handler: handler)
+        entries[id] = Entry(carbonID: carbonID, ref: ref, shortcut: shortcut, handler: handler)
         idsByCarbonID[carbonID] = id
         return true
     }
 
     public func unregister(id: String) {
+        suspended?[id] = nil
         guard let entry = entries.removeValue(forKey: id) else { return }
         idsByCarbonID[entry.carbonID] = nil
         UnregisterEventHotKey(entry.ref)
