@@ -68,8 +68,13 @@ public enum CapturePolicy {
 
     /// Unparseable data passes: nothing can decode it either.
     static func isOverPixelBound(_ data: Data) -> Bool {
-        guard let size = pixelSize(of: data), size.width > 0, size.height > 0 else { return false }
-        return size.width > maxImagePixels / size.height
+        guard let size = pixelSize(of: data) else { return false }
+        return isOverPixelBound(width: size.width, height: size.height)
+    }
+
+    static func isOverPixelBound(width: Int, height: Int) -> Bool {
+        guard width > 0, height > 0 else { return false }
+        return width > maxImagePixels / height
     }
 
     /// SHA-256 hex over kind + content, used for dedupe.

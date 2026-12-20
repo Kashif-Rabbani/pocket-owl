@@ -376,6 +376,22 @@ final class ClipboardStoreKeyLifecycleTests: ClipboardTestCase {
         XCTAssertEqual(try makeRotatingStore().entries.map(\.text), ["pinned"], "flushed")
     }
 
+    func testLoadPurgesImagesOverPixelBoundStoredBeforeTheCap() throws {
+        let store = try makeRotatingStore()
+        let small = try XCTUnwrap(store.add(.image(pngData(width: 4, height: 4)), sourceBundleID: nil, sourceName: nil))
+        var huge = small
+        huge.id = UUID()
+        huge.pixelWidth = 40_000
+        huge.pixelHeight = 40_000
+        huge.contentHash = "huge"
+        huge.blobID = UUID()
+        try SecureStore(provider: provider).write(Data([1]), to: store.blobsDir.appendingPathComponent("\(huge.blobID!.uuidString).bin"))
+        try SecureStore(provider: provider).write(JSONEncoder().encode([huge, small]), to: store.indexURL)
+
+        XCTAssertEqual(try makeRotatingStore().entries.map(\.id), [small.id])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: store.blobsDir.path), ["\(small.blobID!.uuidString).bin"])
+    }
+
     func testRetentionExpiresOldBadIndexesByModificationDate() throws {
         let store = try makeRotatingStore()
         let old = store.badIndexURL, recent = storeDir.appendingPathComponent("index.bad.1")

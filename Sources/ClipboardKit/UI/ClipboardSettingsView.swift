@@ -100,7 +100,12 @@ struct ClipboardSettingsView: View {
                     if Confirm.destructive(title: "Clear clipboard history?",
                                            detail: "Every entry, pinned ones included, is deleted. This cannot be undone.",
                                            button: "Clear History") {
-                        store.deleteAll(keepPinned: false)
+                        if !store.deleteAll(keepPinned: false) {
+                            let alert = NSAlert()
+                            alert.messageText = "History cleared, but the encryption key was not replaced"
+                            alert.informativeText = "Old backups of the history may still open with the current key. Try Clear History again."
+                            alert.runModal()
+                        }
                     }
                 }
                 .disabled(store == nil)

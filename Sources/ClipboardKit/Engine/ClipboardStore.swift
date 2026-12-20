@@ -178,7 +178,10 @@ public final class ClipboardStore: ObservableObject {
 
     /// Also removes moved-aside indexes and orphan blobs. Without pinned entries left, the key is rotated
     /// so any copy missed here (a backup, a leftover file) can no longer be opened.
-    public func deleteAll(keepPinned: Bool) {
+    /// Returns false if that rotation failed (the entries are still deleted).
+    @discardableResult
+    public func deleteAll(keepPinned: Bool) -> Bool {
+        var rotated = true
         delete(ids: Set(entries.filter { !(keepPinned && $0.pinned) }.map(\.id)))
         removeBadIndexes(olderThan: nil)
         removeOrphanBlobs()
@@ -187,9 +190,11 @@ public final class ClipboardStore: ObservableObject {
                 try secure.rotateKey()
             } catch {
                 log.error("key rotation failed: \(String(describing: error), privacy: .private)")
+                rotated = false
             }
         }
         flush()
+        return rotated
     }
 
     /// Drops unpinned entries older than the retention window, then the oldest unpinned beyond `maxItems`.
@@ -244,6 +249,10 @@ public final class ClipboardStore: ObservableObject {
                 trim()
                 return
             }
+            // Stored before the pixel bound existed: drawing them would stall the panel.
+            delete(ids: Set(entries.filter {
+                CapturePolicy.isOverPixelBound(width: $0.pixelWidth ?? 0, height: $0.pixelHeight ?? 0)
+            }.map(\.id)))
         } else {
             // No history to prove the Keychain item was made by Nook (it may be planted): start fresh.
             try secure.rotateKey()
