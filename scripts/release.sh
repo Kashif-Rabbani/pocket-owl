@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Signed, notarized release: build/Nook-<version>.dmg plus a .sha256 next to it.
+# Signed, notarized release: build/Nook-<version>.dmg (app, LICENSE, NOTICE), the matching
+# Nook-<version>-source.zip (GPL-3.0 section 6), and Nook-<version>.sha256 covering both.
 #
 #   scripts/release.sh                  full release (needs the one-time setup below)
 #   scripts/release.sh --skip-notarize  build and sign the DMG only, to check the pipeline
@@ -58,7 +59,13 @@ STAGE="$(mktemp -d "${TMPDIR:-/tmp}/nook-dmg.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
 cp -R build/Nook.app "$STAGE/Nook.app"
 ln -s /Applications "$STAGE/Applications"
-rm -f "$DMG" "$DMG.sha256"
+cp LICENSE "$STAGE/LICENSE.txt"
+cp NOTICE "$STAGE/NOTICE.txt"
+SOURCE="build/Nook-$VERSION-source.zip"
+SUMS="build/Nook-$VERSION.sha256"
+rm -f "$DMG" "$DMG.sha256" "$SOURCE" "$SUMS"
+# Corresponding source: exactly the committed tree the app was built from.
+git archive --format=zip --prefix="Nook-$VERSION/" -o "$SOURCE" HEAD
 hdiutil create -quiet -volname "Nook $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DMG"
 codesign --force --timestamp --sign "$IDENTITY" "$DMG"
 
@@ -74,6 +81,6 @@ if [ "$NOTARIZE" = 1 ]; then
     spctl --assess --type open --context context:primary-signature "$DMG" || die "Gatekeeper rejects $DMG"
 fi
 
-(cd build && shasum -a 256 "$(basename "$DMG")" >"$(basename "$DMG").sha256")
-echo "release: $DMG ($COMMIT$( [ "$NOTARIZE" = 1 ] && echo ", notarized and stapled" || echo ", NOT notarized" ))"
-cat "$DMG.sha256"
+(cd build && shasum -a 256 "$(basename "$DMG")" "$(basename "$SOURCE")" >"$(basename "$SUMS")")
+echo "release: $DMG + $SOURCE ($COMMIT$( [ "$NOTARIZE" = 1 ] && echo ", notarized and stapled" || echo ", NOT notarized" ))"
+cat "$SUMS"

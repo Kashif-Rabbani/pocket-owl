@@ -17,7 +17,7 @@ the hardened runtime and no entitlements.
 
 ## Release
 
-    scripts/release.sh                  # -> build/Nook-<version>.dmg + .sha256, notarized and stapled
+    scripts/release.sh                  # -> build/Nook-<version>.dmg, -source.zip and .sha256, notarized
     scripts/release.sh --skip-notarize  # sign only, to check the pipeline
 
 Runs from a clean tree only, after `scripts/check.sh` passes. One-time setup
@@ -30,7 +30,8 @@ Runs from a clean tree only, after `scripts/check.sh` passes. One-time setup
 
 The release is signed with a secure timestamp and uploaded to Apple's notary
 service; those are the only network calls, and only at release time. Publish the
-DMG and its `.sha256` on GitHub Releases. Bump `CFBundleShortVersionString` and
+DMG, the source zip and the `.sha256` together: the GPL requires the source to go
+wherever the app goes. Bump `CFBundleShortVersionString` and
 `CFBundleVersion` in `Resources/Info.plist` first.
 
 Switching an installed copy from the Apple Development build to the Developer ID

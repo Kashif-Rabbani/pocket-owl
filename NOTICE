@@ -1,6 +1,10 @@
 Nook
-Copyright (C) 2026 the Nook author.
-Licensed under the GNU General Public License, version 3 (see LICENSE).
+Copyright (C) 2026 Kashif Rabbani
+Licensed under the GNU General Public License, version 3 or later (see LICENSE).
+
+Source code: every release of Nook is distributed together with its complete
+corresponding source code, as Nook-<version>-source.zip next to the disk image
+(GNU GPL version 3, section 6). The disk image also carries LICENSE and NOTICE.
 
 Nook contains code ported from, or derived from, the following projects. Their
 original notices are kept in the affected source files and reproduced below.
