@@ -1,0 +1,47 @@
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+/// BottomCenterLeftSixteenthCalculation.swift
+
+import Cocoa
+import Foundation
+
+class BottomCenterLeftSixteenthCalculation: WindowCalculation, OrientationAware, SixteenthsRepeated {
+
+    override func calculateRect(_ params: RectCalculationParameters) -> RectResult {
+        let visibleFrameOfScreen = params.visibleFrameOfScreen
+
+        guard Defaults.subsequentExecutionMode.value != .none,
+              let last = params.lastAction,
+              let lastSubAction = last.subAction
+        else {
+            return orientationBasedRect(visibleFrameOfScreen)
+        }
+
+        if last.action != .bottomCenterLeftSixteenth {
+            return orientationBasedRect(visibleFrameOfScreen)
+        }
+
+        if let calculation = self.nextCalculation(subAction: lastSubAction, direction: .right) {
+            return calculation(visibleFrameOfScreen)
+        }
+
+        return orientationBasedRect(visibleFrameOfScreen)
+    }
+
+    func landscapeRect(_ visibleFrameOfScreen: CGRect) -> RectResult {
+        var rect = visibleFrameOfScreen
+        rect.size.width = floor(visibleFrameOfScreen.width / 4.0)
+        rect.size.height = floor(visibleFrameOfScreen.height / 4.0)
+        rect.origin.y = visibleFrameOfScreen.minY
+        rect.origin.x = visibleFrameOfScreen.minX + rect.width
+        return RectResult(rect, subAction: .bottomCenterLeftSixteenth)
+    }
+
+    func portraitRect(_ visibleFrameOfScreen: CGRect) -> RectResult {
+        var rect = visibleFrameOfScreen
+        rect.size.width = floor(visibleFrameOfScreen.width / 4.0)
+        rect.size.height = floor(visibleFrameOfScreen.height / 4.0)
+        rect.origin.y = visibleFrameOfScreen.minY
+        rect.origin.x = visibleFrameOfScreen.minX + rect.width
+        return RectResult(rect, subAction: .bottomCenterLeftSixteenth)
+    }
+}

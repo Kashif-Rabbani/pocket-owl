@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Stub facade created by T0. Signatures are frozen (PLAN.md section 1); T1 fills the bodies.
+// F5 facade. Takes the window-management lifecycle from Rectangle's AppDelegate
+// (MIT, (c) Ryan Hanson): config load, Accessibility wait, manager creation, MacTiling check.
 import AppKit
 import NookCore
 
@@ -7,12 +8,70 @@ import NookCore
 public final class WindowFeature {
     public static let shared = WindowFeature()
 
+    private var started = false
+    private var windowManager: WindowManager?
+    private var shortcutManager: ShortcutManager?
+    private var applicationToggle: ApplicationToggle?
+    private var snappingManager: SnappingManager?
+    private var titleBarManager: TitleBarManager?
+    private var greenButtonManager: GreenButtonManager?
+    private var newWindowActionManager: NewWindowActionManager?
+    private var configObserver: NSObjectProtocol?
+
     private init() {}
 
-    public func start() {}
+    /// Loads a pending config file, then waits for Accessibility before creating the managers.
+    public func start() {
+        guard !started else { return }
+        started = true
+        Defaults.loadFromSupportDir()
+        configObserver = Notification.Name.configImported.onPost { [weak self] _ in
+            MainActor.assumeIsolated { self?.reloadAfterImport() }
+        }
+        if !Permissions.accessibilityTrusted { Permissions.requestAccessibility() }
+        Permissions.whenAccessibilityGranted { [weak self] in self?.accessibilityTrusted() }
+    }
 
-    public func stop() {}
+    /// Releases hotkeys and the snapping event tap.
+    public func stop() {
+        shortcutManager?.unbindShortcuts()
+        Notification.Name.windowSnapping.post(object: false)
+    }
 
     /// Shortcuts, Snap Areas, Behavior, Window Settings.
-    public func settingsTabs() -> [SettingsTab] { [] }
+    public func settingsTabs() -> [SettingsTab] {
+        [
+            SettingsTab(title: "Shortcuts", symbol: "keyboard") { ShortcutsViewController() },
+            SettingsTab(title: "Snap Areas", symbol: "rectangle.split.2x2") { SnapAreaSettingsViewController() },
+            SettingsTab(title: "Behavior", symbol: "slider.horizontal.3") { BehaviorSettingsViewController() },
+            SettingsTab(title: "Window Settings", symbol: "macwindow") { AppSettingsViewController() },
+        ]
+    }
+
+    /// Fitting beside a snapped window is the only move delegate left (cooperative resize is dropped).
+    nonisolated static func moveDelegateProviders() -> [WindowManagerDelegateProvider] {
+        [SnappedWindowFitProvider()]
+    }
+
+    private func accessibilityTrusted() {
+        guard windowManager == nil else { return }
+        let windowManager = WindowManager(delegateProviders: Self.moveDelegateProviders())
+        let shortcutManager = ShortcutManager(windowManager: windowManager)
+        self.windowManager = windowManager
+        self.shortcutManager = shortcutManager
+        applicationToggle = ApplicationToggle(shortcutManager: shortcutManager)
+        snappingManager = SnappingManager()
+        titleBarManager = TitleBarManager()
+        greenButtonManager = GreenButtonManager()
+        newWindowActionManager = NewWindowActionManager()
+        MacTilingDefaults.checkForBuiltInTiling(skipIfAlreadyNotified: true)
+    }
+
+    /// Settings can be imported before Accessibility is granted; the managers read them when created.
+    private func reloadAfterImport() {
+        guard let applicationToggle, let shortcutManager, let snappingManager else { return }
+        applicationToggle.reloadFromDefaults()
+        shortcutManager.reloadFromDefaults()
+        snappingManager.reloadFromDefaults()
+    }
 }
