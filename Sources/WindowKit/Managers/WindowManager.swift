@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// WindowManager.swift
 
 import Cocoa
@@ -42,7 +42,7 @@ class WindowManager {
             OverlapOffsetTargetAdjuster()
         ]
 
-        // Nook: Rectangle's only provider was cooperative corner resize (dropped).
+        // Pocket Owl: Rectangle's only provider was cooperative corner resize (dropped).
         self.delegateProviders = delegateProviders ?? []
     }
 
@@ -132,7 +132,7 @@ class WindowManager {
         let usableScreens = screens.usable
         let sourceScreens = screens.source
 
-        // Nook: window animation is dropped, so no move is ever pending.
+        // Pocket Owl: window animation is dropped, so no move is ever pending.
         let pendingDestination: CGRect? = nil
         let currentWindowRect = pendingDestination ?? windowElement.frame
 
@@ -143,7 +143,7 @@ class WindowManager {
             windowHistory.lastRectangleActions.removeValue(forKey: windowId)
         }
 
-        let ignoreTodo = false // Nook: Todo mode dropped
+        let ignoreTodo = false // Pocket Owl: Todo mode dropped
 
         if windowElement.isSheet == true
             || currentWindowRect.isNull
@@ -305,7 +305,7 @@ class WindowManager {
         // Only an accepted move supersedes the prior completion. A rejected or
         // already-achieved request must not discard an animation's needed fallback.
         // A matching logical target is still pending, so it continues through here.
-        // Nook: no window animation, so placement always writes the frame directly.
+        // Pocket Owl: no window animation, so placement always writes the frame directly.
         let placement = ActivePlacement(move: move, executionID: nextExecutionID())
         completePlacement(placement, animatedFrame: nil)
     }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Derived from vorssaint-utils (GPL-3.0-or-later): capacity formulas only
-// (Services/Metrics/DiskSupport.swift). Rewritten for Nook, 2026.
+// (Services/Metrics/DiskSupport.swift). Rewritten for Pocket Owl, 2026.
 import Foundation
 
 public struct DiskCapacity: Sendable, Equatable {

@@ -1,7 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import XCTest
-@testable import NookCore
+@testable import OwlCore
 
 /// A registered hotkey swallows its key, so while any recorder records every hotkey must be
 /// unregistered, and registered again afterwards.

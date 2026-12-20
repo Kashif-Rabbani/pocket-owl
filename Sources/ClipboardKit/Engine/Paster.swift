@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 import Carbon.HIToolbox
-import NookCore
+import OwlCore
 
 /// Puts entries back on the pasteboard and pastes them into a target app.
 @MainActor
@@ -13,7 +13,7 @@ public enum Paster {
     static var pasteboard: NSPasteboard = .general
     private static let log = Log.make("clipboard.paste")
 
-    /// Writes the entry with the `app.nook.self-write` marker so the monitor skips it.
+    /// Writes the entry with the `io.github.kashif-rabbani.PocketOwl.self-write` marker so the monitor skips it.
     /// With "update history after action" on, the entry moves to the top.
     public static func copy(_ entry: ClipEntry) {
         let pb = pasteboard
@@ -58,7 +58,7 @@ public enum Paster {
         data.starts(with: [0x89, 0x50, 0x4E, 0x47])
     }
 
-    /// Whether `app` may receive a synthetic paste: running, not Nook itself.
+    /// Whether `app` may receive a synthetic paste: running, not Pocket Owl itself.
     static func isValidTarget(_ app: NSRunningApplication?) -> Bool {
         guard let app, !app.isTerminated, app.processIdentifier > 0,
               app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return false }
@@ -76,7 +76,7 @@ public enum Paster {
             return false
         }
         let pid = app.processIdentifier
-        // The panel never activates Nook, so the target is usually still active; activating it
+        // The panel never activates Pocket Owl, so the target is usually still active; activating it
         // unconditionally would steal key from a panel kept open ("Paste and Keep Window Open").
         if !app.isActive { app.activate() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {

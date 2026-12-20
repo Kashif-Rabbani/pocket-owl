@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Carbon.HIToolbox
-import NookCore
+import OwlCore
 import XCTest
 @testable import ClipboardKit
 

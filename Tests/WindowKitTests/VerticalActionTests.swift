@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// VerticalActionTests.swift
 
 import XCTest
@@ -12,7 +12,7 @@ class VerticalEighthActionTests: XCTestCase {
     ]
 
     func testVerticalEighthActionsUseAvailableStableIdentifiers() {
-        // Nook: 129-132 belonged to dropped MultiWindow actions; their raw values stay unused.
+        // Pocket Owl: 129-132 belonged to dropped MultiWindow actions; their raw values stay unused.
         XCTAssertNil(WindowAction(rawValue: 129))
         XCTAssertNil(WindowAction(rawValue: 132))
         XCTAssertEqual(actions.map(\.rawValue), [133, 134, 135, 136, 137, 138, 139, 140])
@@ -156,7 +156,7 @@ class VerticalEighthActionTests: XCTestCase {
         XCTAssertEqual(loaded?.modifierFlags, shortcut.modifierFlags)
     }
 
-    // Nook: still out of menus and drag snapping, but listed in the Windows pane under "More layouts".
+    // Pocket Owl: still out of menus and drag snapping, but listed in the Windows pane under "More layouts".
     func testVerticalEighthActionsAreHiddenFromMenuButListedUnderMoreLayouts() {
         XCTAssertTrue(actions.allSatisfy(\.excludedFromMenu))
         XCTAssertTrue(actions.allSatisfy { !$0.isDragSnappable })

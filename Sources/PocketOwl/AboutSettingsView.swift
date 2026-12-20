@@ -31,14 +31,14 @@ struct AboutSettingsView: View {
             return text
         }
         return """
-        Nook, Copyright (C) 2026 Kashif Rabbani, is licensed under the GNU General Public License, version 3 or later.
+        Pocket Owl, Copyright (C) 2026 Kashif Rabbani, is licensed under the GNU General Public License, version 3 or later.
 
         Includes code ported from or derived from:
         • Rectangle: MIT License, Copyright (c) 2019-2026 Ryan Hanson; based on Spectacle, Copyright (c) 2017 Eric Czarny.
         • Stats: MIT License, Copyright (c) 2019 Serhiy Mytrovtsiy.
         • A GPL-3.0-or-later utilities project, named with its copyright holder in NOTICE (Keep Awake, disk card, clipboard behavior).
 
-        Source code for this version: Nook-\(version.split(separator: " ").first ?? "")-source.zip, distributed with the disk image.
+        Source code for this version: PocketOwl-\(version.split(separator: " ").first ?? "")-source.zip, distributed with the disk image.
         Full notices and license texts: the NOTICE and LICENSE files in the disk image and the source.
         """
     }

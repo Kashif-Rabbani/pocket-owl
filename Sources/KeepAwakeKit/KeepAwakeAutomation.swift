@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Vorssaint
-// Modified for Nook, 2026: ported as is (pure logic).
+// Modified for Pocket Owl, 2026: ported as is (pure logic).
 
 import Foundation
 

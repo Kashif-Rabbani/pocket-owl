@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// FootprintWindow.swift
 
 import Cocoa
@@ -160,7 +160,7 @@ class FootprintWindow: NSWindow {
          accessibility: @escaping () -> FootprintAccessibility = { .current }) {
         self.accessibility = accessibility
         super.init(contentRect: initialFrame, styleMask: .borderless, backing: .buffered, defer: false)
-        title = "Nook"
+        title = "Pocket Owl"
         colorSpace = .sRGB
         isOpaque = false
         backgroundColor = .clear

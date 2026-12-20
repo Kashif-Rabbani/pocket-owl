@@ -2,7 +2,7 @@
 import AppKit
 import Combine
 import MemoryKit
-import NookCore
+import OwlCore
 import os
 import ServiceManagement
 import SwiftUI
@@ -18,7 +18,7 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Launch Nook at login", isOn: $launchAtLogin)
+                Toggle("Launch Pocket Owl at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, wanted in setLaunchAtLogin(wanted) }
             } footer: {
                 if let launchError {
@@ -35,12 +35,12 @@ struct GeneralSettingsView: View {
             } header: {
                 Text("Menu bar")
             } footer: {
-                Text("The percentage next to Nook's icon. Turn off to keep only the Nook icon.")
+                Text("The percentage next to Pocket Owl's icon. Turn off to keep only the Pocket Owl icon.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
                 LabeledContent {
-                    Button("Open Accessibility Settings…") { Permissions.openAccessibilitySettings() }
+                    Button("Open Accessibility Settings") { Permissions.openAccessibilitySettings() }
                 } label: {
                     Label(axTrusted ? "Granted" : "Not granted",
                           systemImage: axTrusted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
@@ -67,7 +67,7 @@ struct GeneralSettingsView: View {
         do {
             try LaunchAtLogin.setEnabled(wanted)
             launchError = LaunchAtLogin.status == .requiresApproval
-                ? "Approve Nook in System Settings > General > Login Items." : nil
+                ? "Approve Pocket Owl in System Settings > General > Login Items." : nil
         } catch {
             log.error("launch at login change failed: \(String(describing: error), privacy: .private)")
             launchError = "Could not change the login item."

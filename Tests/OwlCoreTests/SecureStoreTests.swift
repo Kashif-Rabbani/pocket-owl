@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import CryptoKit
 import XCTest
-@testable import NookCore
+@testable import OwlCore
 
 final class SecureStoreTests: XCTestCase {
     let store = SecureStore(provider: StaticKeyProvider())
@@ -49,7 +49,7 @@ final class SecureStoreTests: XCTestCase {
 
     func testWriteIsSealedAnd0600() throws {
         let dir = try PrivateFiles.ensurePrivate(FileManager.default.temporaryDirectory
-            .appendingPathComponent("nook-test-\(UUID().uuidString)"))
+            .appendingPathComponent("pocketowl-test-\(UUID().uuidString)"))
         defer { try? FileManager.default.removeItem(at: dir) }
         let file = dir.appendingPathComponent("index.bin")
         try store.write(plaintext, to: file)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import XCTest
-@testable import NookCore
+@testable import OwlCore
 
 final class ProcTests: XCTestCase {
     func testToolsAreFixedAbsolutePaths() {
@@ -23,9 +23,9 @@ final class ProcTests: XCTestCase {
 
     func testArgvIsPassedVerbatimNotThroughAShell() {
         // One argv element containing shell syntax: a shell would split it and run echo.
-        let result = Proc.run(.top, ["-l", "1; echo NOOK_INJECTED", "-n", "0"], timeout: 20)
+        let result = Proc.run(.top, ["-l", "1; echo OWL_INJECTED", "-n", "0"], timeout: 20)
         XCTAssertNotEqual(result.status, 0)
-        XCTAssertFalse(result.stdout.contains("NOOK_INJECTED"))
+        XCTAssertFalse(result.stdout.contains("OWL_INJECTED"))
     }
 
     func testTimeoutKillsTheChild() {

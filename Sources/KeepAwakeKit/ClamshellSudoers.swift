@@ -1,28 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Vorssaint
-// Modified for Nook, 2026: merged SudoersSupport, the Sudoers enum and the AdminShell
+// Modified for Pocket Owl, 2026: merged SudoersSupport, the Sudoers enum and the AdminShell
 // parts of ShellSupport; renamed rule file; no legacy paths; install writes a temp file,
-// validates it and moves it into place; every child process goes through NookCore.Proc
+// validates it and moves it into place; every child process goes through OwlCore.Proc
 // (injectable for tests).
 //
-// This file is the only place in Nook where the admin prompt, the rule file and
+// This file is the only place in Pocket Owl where the admin prompt, the rule file and
 // its validator are named (security gate, PLAN section 4.2).
 
 import AppKit
 import Darwin
-import NookCore
+import OwlCore
 
 /// Pure strings for the closed-lid mode. Tests assert them exactly.
 enum ClamshellRule {
-    static let rulePath = "/etc/sudoers.d/nook-clamshell"
+    static let rulePath = "/etc/sudoers.d/pocketowl-clamshell"
     /// sudo ignores files in sudoers.d whose name contains a dot, so a half-written
     /// temp file is never read as a rule.
-    static let tempPath = "/etc/sudoers.d/nook-clamshell.tmp"
+    static let tempPath = "/etc/sudoers.d/pocketowl-clamshell.tmp"
 
-    static let installPrompt = "Nook will add a restricted rule (pmset disablesleep 1 or 0 only) so it can keep the Mac going with the lid closed without asking for a password. This is the only time the password is needed."
-    static let removePrompt = "Nook will remove its password-free closed-lid rule."
-    static let restorePrompt = "Nook needs your password to restore the Mac's normal sleep."
-    static let recoverPrompt = "Nook quit while the Mac's sleep was disabled. Enter your password to restore normal sleep."
+    static let installPrompt = "Pocket Owl will add a restricted rule (pmset disablesleep 1 or 0 only) so it can keep the Mac going with the lid closed without asking for a password. This is the only time the password is needed."
+    static let removePrompt = "Pocket Owl will remove its password-free closed-lid rule."
+    static let restorePrompt = "Pocket Owl needs your password to restore the Mac's normal sleep."
+    static let recoverPrompt = "Pocket Owl quit while the Mac's sleep was disabled. Enter your password to restore normal sleep."
 
     /// True when a `pmset -g` report lists lid sleep as disabled.
     static func sleepDisabled(inPmsetOutput output: String) -> Bool {
@@ -88,7 +88,7 @@ final class ClamshellSudoers: @unchecked Sendable {
     /// Serializes native writes and read/reapply probes. Authorization runs separately
     /// with probes suspended, so a probe cannot resurrect a stale "1" after a restore
     /// cleared it and leave lid sleep off without a marker.
-    private let sleepStateQueue = DispatchQueue(label: "app.nook.pmset-state")
+    private let sleepStateQueue = DispatchQueue(label: "io.github.kashif-rabbani.PocketOwl.pmset-state")
     private var sleepStateProbeSuspensions = 0
 
     private let promptLock = NSLock()
@@ -215,7 +215,7 @@ final class ClamshellSudoers: @unchecked Sendable {
         }
     }
 
-    /// Nook is a menu-bar agent; bring it forward so the password dialog opens in focus.
+    /// Pocket Owl is a menu-bar agent; bring it forward so the password dialog opens in focus.
     static func bringAppToFront() {
         let activate = { NSApp?.activate(ignoringOtherApps: true) }
         if Thread.isMainThread {

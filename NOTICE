@@ -1,12 +1,12 @@
-Nook
+Pocket Owl
 Copyright (C) 2026 Kashif Rabbani
 Licensed under the GNU General Public License, version 3 or later (see LICENSE).
 
-Source code: every release of Nook is distributed together with its complete
-corresponding source code, as Nook-<version>-source.zip next to the disk image
+Source code: every release of Pocket Owl is distributed together with its complete
+corresponding source code, as PocketOwl-<version>-source.zip next to the disk image
 (GNU GPL version 3, section 6). The disk image also carries LICENSE and NOTICE.
 
-Nook contains code ported from, or derived from, the following projects. Their
+Pocket Owl contains code ported from, or derived from, the following projects. Their
 original notices are kept in the affected source files and reproduced below.
 
 ================================================================================
@@ -73,7 +73,7 @@ SOFTWARE.
 
 Files carrying "SPDX-License-Identifier: GPL-3.0-or-later" and
 "Copyright (C) 2026 Vorssaint" are derived from vorssaint-utils and are modified
-for Nook. This program is free software: you can redistribute it and/or modify
+for Pocket Owl. This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. This program is distributed in the hope that it will be useful,
@@ -81,4 +81,4 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY
 or FITNESS FOR A PARTICULAR PURPOSE. The full license text is in LICENSE.
 
 No trademarks, names, icons, or bundle identifiers of these projects are used
-by Nook.
+by Pocket Owl.

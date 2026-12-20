@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Windows pane of the Nook settings window. Controls and view models are ported from
-// Rectangle's settings (MIT, (c) Ryan Hanson); the layout is Nook's.
+// Windows pane of the Pocket Owl settings window. Controls and view models are ported from
+// Rectangle's settings (MIT, (c) Ryan Hanson); the layout is Pocket Owl's.
 import AppKit
 import Combine
-import NookCore
+import OwlCore
 import SwiftUI
 
 /// Shortcut rows of the Windows pane, in display order.
@@ -82,7 +82,7 @@ struct WindowSettingsView: View {
             if !axTrusted {
                 Section {
                     LabeledContent {
-                        Button("Open Accessibility Settings…") { Permissions.openAccessibilitySettings() }
+                        Button("Open Accessibility Settings") { Permissions.openAccessibilitySettings() }
                     } label: {
                         Label("Needs Accessibility permission", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)

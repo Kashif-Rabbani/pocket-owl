@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// SnappingTests.swift
 
 import XCTest
@@ -457,7 +457,7 @@ class SnappingManagerSessionTests: XCTestCase {
     }
 
     func testSessionDidBecomeActiveTriggersCheckFullScreen() throws {
-        // Nook: swift test has no app host, so the "front window" is whatever the user has in
+        // Pocket Owl: swift test has no app host, so the "front window" is whatever the user has in
         // front. These re-read it, so they only hold when that window is not fullscreen.
         try XCTSkipIf(AccessibilityElement.getFrontWindowElement()?.isFullScreen == true,
                       "the frontmost window on this machine is fullscreen")
@@ -501,7 +501,7 @@ class SnappingManagerSessionTests: XCTestCase {
     }
 
     func testSessionDidBecomeActiveMultiplePostsNoCrash() throws {
-        // Nook: swift test has no app host, so the "front window" is whatever the user has in
+        // Pocket Owl: swift test has no app host, so the "front window" is whatever the user has in
         // front. These re-read it, so they only hold when that window is not fullscreen.
         try XCTSkipIf(AccessibilityElement.getFrontWindowElement()?.isFullScreen == true,
                       "the frontmost window on this machine is fullscreen")
@@ -585,7 +585,7 @@ class SnappingManagerSessionTests: XCTestCase {
     }
 
     func testSessionResignActiveDoesNotCrash() throws {
-        // Nook: swift test has no app host, so the "front window" is whatever the user has in
+        // Pocket Owl: swift test has no app host, so the "front window" is whatever the user has in
         // front. These re-read it, so they only hold when that window is not fullscreen.
         try XCTSkipIf(AccessibilityElement.getFrontWindowElement()?.isFullScreen == true,
                       "the frontmost window on this machine is fullscreen")
@@ -916,7 +916,7 @@ final class SnappingManagerFullScreenTests: XCTestCase {
     }
 
     func testDisplayChangesReevaluateTheGate() throws {
-        // Nook: swift test has no app host, so the "front window" is whatever the user has in
+        // Pocket Owl: swift test has no app host, so the "front window" is whatever the user has in
         // front. These re-read it, so they only hold when that window is not fullscreen.
         try XCTSkipIf(AccessibilityElement.getFrontWindowElement()?.isFullScreen == true,
                       "the frontmost window on this machine is fullscreen")

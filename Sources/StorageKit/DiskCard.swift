@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Derived from vorssaint-utils (GPL-3.0-or-later): usage bar and card layout
-// (UI/MenuPanel/DiskSection.swift). Rewritten for Nook, 2026.
+// (UI/MenuPanel/DiskSection.swift). Rewritten for Pocket Owl, 2026.
 import SwiftUI
 
 /// Disk card (the popover section header names it): name, % bar, used / total, available, purgeable, "Analyze storage".

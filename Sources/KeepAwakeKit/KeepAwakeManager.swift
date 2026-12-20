@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Vorssaint
-// Modified for Nook, 2026: stripped lid dimming (DisplayServices / brightness),
+// Modified for Pocket Owl, 2026: stripped lid dimming (DisplayServices / brightness),
 // notch hooks, feature gating, localization, notifications and system-teardown
 // resume; preferences moved to KeepAwakeSettings; processes via ClamshellSudoers
-// (NookCore.Proc); logging via NookCore.Log with private values.
+// (OwlCore.Proc); logging via OwlCore.Log with private values.
 
 import AppKit
 import Combine
 import IOKit.ps
 import IOKit.pwr_mgt
-import NookCore
+import OwlCore
 import os
 
 /// Core of the Keep Awake feature: manages sessions through IOKit power assertions,
@@ -756,7 +756,7 @@ final class KeepAwakeManager: ObservableObject {
             var id = IOPMAssertionID(0)
             let ok = IOPMAssertionCreateWithName("PreventUserIdleSystemSleep" as CFString,
                                                  IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                                 "Nook: keep the Mac awake" as CFString,
+                                                 "Pocket Owl: keep the Mac awake" as CFString,
                                                  &id)
             if ok == kIOReturnSuccess {
                 systemAssertion = id
@@ -773,7 +773,7 @@ final class KeepAwakeManager: ObservableObject {
             var id = IOPMAssertionID(0)
             let ok = IOPMAssertionCreateWithName("PreventUserIdleDisplaySleep" as CFString,
                                                  IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                                 "Nook: keep the display on" as CFString,
+                                                 "Pocket Owl: keep the display on" as CFString,
                                                  &id)
             if ok == kIOReturnSuccess {
                 displayAssertion = id

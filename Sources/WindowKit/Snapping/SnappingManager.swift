@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// SnappingManager.swift
 
 import Cocoa
@@ -660,7 +660,7 @@ class SnappingManager {
     }
 
     private func snapPreviewCompletion() -> (() -> Void)? {
-        // Nook: placement is never animated, so the footprint has nothing to wait for.
+        // Pocket Owl: placement is never animated, so the footprint has nothing to wait for.
         box?.orderOut(nil)
         return nil
     }
@@ -711,7 +711,7 @@ class SnappingManager {
         }
         if let calculation = WindowCalculationFactory.calculationsByAction[hotSpot.action] {
             
-            let ignoreTodo = false // Nook: Todo mode dropped
+            let ignoreTodo = false // Pocket Owl: Todo mode dropped
             let rectCalcParams = RectCalculationParameters(window: currentWindow, visibleFrameOfScreen: hotSpot.screen.adjustedVisibleFrame(ignoreTodo), action: hotSpot.action, lastAction: nil)
             let rectResult = calculation.calculateRect(rectCalcParams)
             

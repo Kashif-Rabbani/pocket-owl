@@ -1,9 +1,9 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// Config.swift
 
 import Cocoa
 import Foundation
-import NookCore
+import OwlCore
 
 extension Defaults {
     static func encoded() -> String? {
@@ -28,7 +28,7 @@ extension Defaults {
             codableDefaults.removeValue(forKey: footprintAlpha.key)
         }
                 
-        let config = Config(bundleId: "app.nook.Nook",
+        let config = Config(bundleId: "io.github.kashif-rabbani.PocketOwl",
                             version: version,
                             shortcuts: shortcuts,
                             defaults: codableDefaults)
@@ -85,7 +85,7 @@ extension Defaults {
     }
     
     static func loadFromSupportDir() {
-        // Nook: Application Support/Nook/WindowConfig.json (was Rectangle/RectangleConfig.json).
+        // Pocket Owl: Application Support/Pocket Owl/WindowConfig.json (was Rectangle/RectangleConfig.json).
         if let rectangleSupportURL = try? PrivateFiles.appSupportDir() {
             
             let configURL = rectangleSupportURL.appendingPathComponent("WindowConfig.json")
@@ -116,7 +116,7 @@ extension Defaults {
                 guard isSafe else {
                     AlertUtil.oneButtonAlert(
                         question: "Refused to load WindowConfig.json",
-                        text: "The configuration file at \(path) is a symlink or world-writable. Nook has refused to load it. Remove the file or fix its permissions and try again."
+                        text: "The configuration file at \(path) is a symlink or world-writable. Pocket Owl has refused to load it. Remove the file or fix its permissions and try again."
                     )
                     try? fm.removeItem(at: configURL)
                     return

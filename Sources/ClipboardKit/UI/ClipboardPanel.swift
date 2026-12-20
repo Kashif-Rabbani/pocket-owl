@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
-import NookCore
+import OwlCore
 import SwiftUI
 
-/// Borderless panel that takes key focus without activating Nook, so the previous app stays frontmost.
+/// Borderless panel that takes key focus without activating Pocket Owl, so the previous app stays frontmost.
 final class KeyPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }

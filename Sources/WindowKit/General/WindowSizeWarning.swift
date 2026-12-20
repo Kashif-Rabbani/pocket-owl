@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 import AppKit
 
 /// Explains why a window overlaps its neighbors when its app won't let it shrink to the size an action asked for

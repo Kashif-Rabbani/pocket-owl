@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// DefaultsAndConfigTests.swift
 
 import XCTest
@@ -256,7 +256,7 @@ final class BundleIdentityTests: XCTestCase {
     func testExportedConfigKeepsTheReleaseBundleIdentifier() throws {
         let json = try XCTUnwrap(Defaults.encoded())
         let config = try XCTUnwrap(Defaults.convert(jsonString: json))
-        XCTAssertEqual(config.bundleId, "app.nook.Nook")
+        XCTAssertEqual(config.bundleId, "io.github.kashif-rabbani.PocketOwl")
     }
 }
 
@@ -404,7 +404,7 @@ class ConfigImportTests: XCTestCase {
 
     private func loadConfig(shortcuts: [String: Shortcut], defaults: [String: CodableDefault] = [:],
                             notificationCenter: NotificationCenter = NotificationCenter()) throws {
-        let config = Config(bundleId: "app.nook.Nook",
+        let config = Config(bundleId: "io.github.kashif-rabbani.PocketOwl",
                             version: "ConfigImportTests",
                             shortcuts: shortcuts,
                             defaults: defaults)

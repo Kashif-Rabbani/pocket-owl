@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 import XCTest
-import NookCore
-@testable import Nook
+import OwlCore
+@testable import PocketOwl
 
 // Design-review harness: renders the popover and every settings pane offscreen to PNG.
 // Skipped unless SNAP_DIR is set:  SNAP_DIR=/some/dir swift test --filter SnapshotTests

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The only `kill(` user in Nook (PLAN.md section 2, kill flow). No shell, no admin kill.
+// The only `kill(` user in Pocket Owl (PLAN.md section 2, kill flow). No shell, no admin kill.
 import AppKit
 import Darwin
-import NookCore
+import OwlCore
 
 /// Identity of a sampled process, captured right after `top` ran. Used to detect pid reuse.
 public struct ProcIdentity: Sendable, Equatable {
@@ -87,7 +87,7 @@ public final class ProcessTerminator {
         self.force = force
     }
 
-    /// Guards from PLAN.md: pid > 1, not Nook, same user, and the same process that was sampled.
+    /// Guards from PLAN.md: pid > 1, not Pocket Owl, same user, and the same process that was sampled.
     public func validate(_ target: ProcIdentity) -> Refusal? {
         guard target.pid > 1 else { return .protectedPID }
         guard target.pid != ownPID else { return .ownProcess }

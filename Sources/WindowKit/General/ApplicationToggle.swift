@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// ApplicationToggle.swift
 
 import Cocoa
@@ -7,7 +7,7 @@ class ApplicationToggle: NSObject {
     
     private var disabledApps = Set<String>()
     public private(set) static var frontAppId: String? = Bundle.main.bundleIdentifier
-    public private(set) static var frontAppName: String? = "Nook"
+    public private(set) static var frontAppName: String? = "Pocket Owl"
     public private(set) static var shortcutsDisabled: Bool = false
 
     private let shortcutManager: ShortcutManager

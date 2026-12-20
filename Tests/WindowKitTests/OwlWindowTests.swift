@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Nook-specific WindowKit tests: default shortcut table (FEATURES.md F5), MASCompat, shortcut
+// Pocket Owl-specific WindowKit tests: default shortcut table (FEATURES.md F5), MASCompat, shortcut
 // section layout, and the WindowFeature facade.
 import Carbon.HIToolbox
-import NookCore
+import OwlCore
 import XCTest
 @testable import WindowKit
 
@@ -225,7 +225,7 @@ final class MASShortcutViewTests: XCTestCase {
 
     func testRecordingWritesTheDefaultsKey() throws {
         let view = makeView()
-        view.shortcut = NookCore.Shortcut(keyCode: kVK_ANSI_C, modifierFlags: [.option, .command])
+        view.shortcut = OwlCore.Shortcut(keyCode: kVK_ANSI_C, modifierFlags: [.option, .command])
         view.shortcutDidChange()
         let dict = try XCTUnwrap(defaults.dictionary(forKey: key))
         XCTAssertEqual((dict["keyCode"] as? NSNumber)?.intValue, kVK_ANSI_C)
@@ -253,9 +253,9 @@ final class MASShortcutViewTests: XCTestCase {
         let view = makeView()
         view.shortcutValidator = MASShortcutValidator()
         let validator = try XCTUnwrap(view.validator)
-        XCTAssertFalse(validator(NookCore.Shortcut(keyCode: kVK_ANSI_A, modifierFlags: [])))
+        XCTAssertFalse(validator(OwlCore.Shortcut(keyCode: kVK_ANSI_A, modifierFlags: [])))
         view.shortcutValidator = PassthroughShortcutValidator()
-        XCTAssertTrue(try XCTUnwrap(view.validator)(NookCore.Shortcut(keyCode: kVK_ANSI_A, modifierFlags: [])))
+        XCTAssertTrue(try XCTUnwrap(view.validator)(OwlCore.Shortcut(keyCode: kVK_ANSI_A, modifierFlags: [])))
     }
 
     func testRecordingIsKeyValueObservableUnderTheMASKey() {

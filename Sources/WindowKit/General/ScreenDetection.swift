@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// ScreenDetection.swift
 
 import Cocoa
@@ -454,7 +454,7 @@ enum MenuBarUtil {
 
 extension NSScreen {
 
-    // Nook: `ignoreTodo` is unused (Todo mode dropped); kept so call sites stay unchanged.
+    // Pocket Owl: `ignoreTodo` is unused (Todo mode dropped); kept so call sites stay unchanged.
     func adjustedVisibleFrame(_ ignoreTodo: Bool = false, _ ignoreStage: Bool = false) -> CGRect {
         let screens = NSScreen.screens
         let dockSnapshot = DockUtil.snapshot(for: screens)

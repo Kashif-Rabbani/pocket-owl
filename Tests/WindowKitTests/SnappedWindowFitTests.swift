@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 import Cocoa
 import XCTest
 @testable import WindowKit
@@ -216,7 +216,7 @@ final class SnappedWindowFitTests: XCTestCase {
         }
     }
 
-    // Nook: cooperative resize is dropped, so the fit provider is the only one.
+    // Pocket Owl: cooperative resize is dropped, so the fit provider is the only one.
     func testFitProviderIsTheOnlyMoveDelegateProvider() {
         let providers = WindowFeature.moveDelegateProviders()
         XCTAssertEqual(providers.count, 1)

@@ -2,16 +2,16 @@
 import AppKit
 import Combine
 import KeepAwakeKit
-import NookCore
+import OwlCore
 import SwiftUI
 
-/// Status item #1: the Nook glyph (Keep Awake icon while active); click opens the Nook popover.
+/// Status item #1: the Pocket Owl glyph (Keep Awake icon while active); click opens the Pocket Owl popover.
 @MainActor
 final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let popover = NSPopover()
     private var iconSub: AnyCancellable?
-    /// The app that was frontmost before the popover opened; never Nook itself.
+    /// The app that was frontmost before the popover opened; never Pocket Owl itself.
     private var targetPID: pid_t?
 
     override init() {
@@ -31,7 +31,7 @@ final class StatusItemController: NSObject {
         popover.contentViewController = host
         item.button?.target = self
         item.button?.action = #selector(toggle(_:))
-        item.button?.setAccessibilityLabel("Nook")
+        item.button?.setAccessibilityLabel("Pocket Owl")
         iconSub = KeepAwakeFeature.shared.$activeIcon
             .receive(on: DispatchQueue.main)
             .sink { [weak self] icon in
@@ -39,7 +39,7 @@ final class StatusItemController: NSObject {
             }
     }
 
-    private static let idleIcon = NookGlyph.image()
+    private static let idleIcon = OwlGlyph.image()
 
     @objc private func toggle(_ sender: Any?) {
         if popover.isShown {

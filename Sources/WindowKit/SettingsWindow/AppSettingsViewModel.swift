@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// AppSettingsViewModel.swift
 
 import SwiftUI
@@ -32,7 +32,7 @@ final class AppSettingsViewModel {
     }
 
     func restoreDefaults() {
-        // Nook: one default set (the Spectacle layout, which is the user's shortcut table).
+        // Pocket Owl: one default set (the Spectacle layout, which is the user's shortcut table).
         let response = AlertUtil.twoButtonAlert(question: String(localized: "Restore default shortcuts and snap areas?"),
                                                 text: String(localized: "Your custom window shortcuts and snap areas will be replaced."),
                                                 confirmText: String(localized: "Restore"),

@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// WindowMoveHooks.swift
 ///
 /// The extension points of `WindowManager.execute`. A feature brings its own conformer

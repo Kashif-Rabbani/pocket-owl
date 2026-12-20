@@ -2,7 +2,7 @@
 import Combine
 import CryptoKit
 import Foundation
-import NookCore
+import OwlCore
 
 /// Clipboard history, encrypted at rest.
 /// Layout (dir 0700, files 0600): `index.bin` = sealed JSON `[ClipEntry]`, `blobs/<uuid>.bin` = sealed image bytes.
@@ -243,7 +243,7 @@ public final class ClipboardStore: ObservableObject {
                 log.error("index unreadable, moved aside: \(String(describing: error), privacy: .private)")
                 try? fm.moveItem(at: indexURL, to: freeBadIndexURL())
                 entries = []
-                // Wrong key: this Keychain item did not seal the history, so nothing shows it is Nook's.
+                // Wrong key: this Keychain item did not seal the history, so nothing shows it is Pocket Owl's.
                 if error is CryptoKitError { try secure.rotateKey() }
                 // The blobs may belong to the moved-aside index: keep them this session.
                 trim()
@@ -254,7 +254,7 @@ public final class ClipboardStore: ObservableObject {
                 CapturePolicy.isOverPixelBound(width: $0.pixelWidth ?? 0, height: $0.pixelHeight ?? 0)
             }.map(\.id)))
         } else {
-            // No history to prove the Keychain item was made by Nook (it may be planted): start fresh.
+            // No history to prove the Keychain item was made by Pocket Owl (it may be planted): start fresh.
             try secure.rotateKey()
         }
         removeOrphanBlobs()

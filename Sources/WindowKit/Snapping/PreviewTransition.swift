@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 import Cocoa
 import QuartzCore
 
@@ -92,7 +92,7 @@ enum WindowPreviewDeceleration {
 }
 
 /// Steps a footprint frame by elapsed time, so the surface, live material, outline and shadow
-/// share one geometry each frame. Nook: the footprint-only subset of Rectangle's
+/// share one geometry each frame. Pocket Owl: the footprint-only subset of Rectangle's
 /// WindowFrameAnimation (WindowAnimation/ is not ported).
 final class FootprintFrameAnimation {
     private let origin: CGRect

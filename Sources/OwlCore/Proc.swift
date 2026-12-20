@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
 
-/// The only place Nook starts a child process. A closed set of tools at fixed absolute
+/// The only place Pocket Owl starts a child process. A closed set of tools at fixed absolute
 /// paths, argv passed as an array (no shell), empty environment except PATH and LC_ALL.
 /// Blocking: call off the main thread.
 public enum Proc {

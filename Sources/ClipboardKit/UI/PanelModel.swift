@@ -3,7 +3,7 @@ import AppKit
 import Carbon.HIToolbox
 import Combine
 import ImageIO
-import NookCore
+import OwlCore
 
 /// State and keyboard routing for the clipboard panel. The panel controller supplies the host callbacks.
 @MainActor

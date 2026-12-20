@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Signed, notarized release: build/Nook-<version>.dmg (app, LICENSE, NOTICE), the matching
-# Nook-<version>-source.zip (GPL-3.0 section 6), and Nook-<version>.sha256 covering both.
+# Signed, notarized release: build/PocketOwl-<version>.dmg (app, LICENSE, NOTICE), the matching
+# PocketOwl-<version>-source.zip (GPL-3.0 section 6), and PocketOwl-<version>.sha256 covering both.
 #
 #   scripts/release.sh                  full release (needs the one-time setup below)
 #   scripts/release.sh --skip-notarize  build and sign the DMG only, to check the pipeline
@@ -9,11 +9,11 @@
 # One-time setup, done by you (nothing secret is stored in this repo):
 #   1. A "Developer ID Application" certificate in your login keychain
 #      (Xcode > Settings > Accounts > Manage Certificates > + > Developer ID Application).
-#   2. xcrun notarytool store-credentials nook-notary --apple-id <apple id> --team-id <team id>
+#   2. xcrun notarytool store-credentials pocketowl-notary --apple-id <apple id> --team-id <team id>
 #      (prompts for an app-specific password from account.apple.com; kept in your Keychain).
 #
-# Env: NOOK_SIGN_IDENTITY (default: first "Developer ID Application:" identity),
-#      NOOK_NOTARY_PROFILE (default: nook-notary).
+# Env: OWL_SIGN_IDENTITY (default: first "Developer ID Application:" identity),
+#      OWL_NOTARY_PROFILE (default: pocketowl-notary).
 # Network: only Apple's timestamp and notary services, only here. The app itself has none.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -28,45 +28,45 @@ for arg in "$@"; do
     esac
 done
 
-IDENTITY="${NOOK_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null \
+IDENTITY="${OWL_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null \
     | sed -n 's/^ *[0-9][0-9]*) \([0-9A-F]\{40\}\) "Developer ID Application:.*$/\1/p' | head -n 1 || true)}"
 [ -n "$IDENTITY" ] && [ "$IDENTITY" != "-" ] || die "no Developer ID Application identity in the keychain (see setup above)"
-PROFILE="${NOOK_NOTARY_PROFILE:-nook-notary}"
+PROFILE="${OWL_NOTARY_PROFILE:-pocketowl-notary}"
 
 # Releases come from committed source only, so the DMG matches a commit.
 git diff --quiet && git diff --cached --quiet || die "uncommitted changes: commit or stash first"
 COMMIT="$(git rev-parse --short HEAD)"
 
-LOG="$(mktemp "${TMPDIR:-/tmp}/nook-check.XXXXXX")"
+LOG="$(mktemp "${TMPDIR:-/tmp}/pocketowl-check.XXXXXX")"
 scripts/check.sh >"$LOG" 2>&1 || true
 grep -q '^check: OK' "$LOG" || { tail -20 "$LOG"; die "scripts/check.sh failed (full log: $LOG)"; }
 rm -f "$LOG"
 
-NOOK_SIGN_IDENTITY="$IDENTITY" NOOK_RELEASE=1 scripts/build.sh
+OWL_SIGN_IDENTITY="$IDENTITY" OWL_RELEASE=1 scripts/build.sh
 scripts/verify-build.sh >/dev/null || die "verify-build failed"
 # Capture first: with pipefail, `grep -q` exiting early would SIGPIPE codesign and fail the pipeline.
-SIGNATURE="$(codesign -dv --verbose=2 build/Nook.app 2>&1)"
+SIGNATURE="$(codesign -dv --verbose=2 "build/Pocket Owl.app" 2>&1)"
 if ! grep -q '^Authority=Developer ID Application' <<<"$SIGNATURE"; then
-    [ "$NOTARIZE" = 0 ] || die "build/Nook.app is not signed with a Developer ID Application certificate"
+    [ "$NOTARIZE" = 0 ] || die "build/Pocket Owl.app is not signed with a Developer ID Application certificate"
     echo "warning: not a Developer ID signature; this DMG cannot be notarized" >&2
 fi
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resources/Info.plist)"
 [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || die "unexpected CFBundleShortVersionString: $VERSION"
-DMG="build/Nook-$VERSION.dmg"
+DMG="build/PocketOwl-$VERSION.dmg"
 
-STAGE="$(mktemp -d "${TMPDIR:-/tmp}/nook-dmg.XXXXXX")"
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/pocketowl-dmg.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
-cp -R build/Nook.app "$STAGE/Nook.app"
+cp -R "build/Pocket Owl.app" "$STAGE/Pocket Owl.app"
 ln -s /Applications "$STAGE/Applications"
 cp LICENSE "$STAGE/LICENSE.txt"
 cp NOTICE "$STAGE/NOTICE.txt"
-SOURCE="build/Nook-$VERSION-source.zip"
-SUMS="build/Nook-$VERSION.sha256"
+SOURCE="build/PocketOwl-$VERSION-source.zip"
+SUMS="build/PocketOwl-$VERSION.sha256"
 rm -f "$DMG" "$DMG.sha256" "$SOURCE" "$SUMS"
 # Corresponding source: exactly the committed tree the app was built from.
-git archive --format=zip --prefix="Nook-$VERSION/" -o "$SOURCE" HEAD
-hdiutil create -quiet -volname "Nook $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DMG"
+git archive --format=zip --prefix="PocketOwl-$VERSION/" -o "$SOURCE" HEAD
+hdiutil create -quiet -volname "Pocket Owl $VERSION" -srcfolder "$STAGE" -fs HFS+ -format UDZO "$DMG"
 codesign --force --timestamp --sign "$IDENTITY" "$DMG"
 
 if [ "$NOTARIZE" = 1 ]; then

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import NookCore
+import OwlCore
 import XCTest
 @testable import MemoryKit
 
@@ -8,7 +8,7 @@ final class MemoryCardTests: XCTestCase {
     private var defaults: UserDefaults!
 
     override func setUp() {
-        suiteName = "nook.test.memory.\(UUID().uuidString)"
+        suiteName = "pocketowl.test.memory.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
     }
 
@@ -19,14 +19,14 @@ final class MemoryCardTests: XCTestCase {
     func testMenuBarVisibilityDefaultsOnAndPersists() {
         let key = MemoryFeature.showMenuBarItemKey
         XCTAssertEqual(key.name, "memory.showMenuBarItem")
-        XCTAssertTrue(NookCore.Settings(defaults: defaults)[key])
-        NookCore.Settings(defaults: defaults)[key] = false
-        XCTAssertFalse(NookCore.Settings(defaults: defaults)[key], "a new Settings on the same suite reads the saved value")
+        XCTAssertTrue(OwlCore.Settings(defaults: defaults)[key])
+        OwlCore.Settings(defaults: defaults)[key] = false
+        XCTAssertFalse(OwlCore.Settings(defaults: defaults)[key], "a new Settings on the same suite reads the saved value")
     }
 
     func testMenuBarVisibilitySanitizesGarbage() {
         defaults.set("nope", forKey: MemoryFeature.showMenuBarItemKey.name)
-        XCTAssertTrue(NookCore.Settings(defaults: defaults)[MemoryFeature.showMenuBarItemKey])
+        XCTAssertTrue(OwlCore.Settings(defaults: defaults)[MemoryFeature.showMenuBarItemKey])
     }
 
     func testSummary() {

@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// ShortcutManager.swift
 
 import Cocoa
@@ -232,7 +232,7 @@ class ShortcutManager {
 
         // Mission Control leaves the previous app frontmost, so a shortcut would
         // move the window behind the overview and distort its thumbnail (#1739).
-        // Opt out with: defaults write app.nook.Nook ignoreShortcutsInMissionControl -bool false
+        // Opt out with: defaults write io.github.kashif-rabbani.PocketOwl ignoreShortcutsInMissionControl -bool false
         if parameters.source == .keyboardShortcut,
            ignoreShortcutsInMissionControlProvider(),
            missionControlActiveProvider() {

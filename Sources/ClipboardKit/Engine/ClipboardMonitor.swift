@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
-import NookCore
+import OwlCore
 
 /// Polls the pasteboard change count every 0.5 s and records new content through `CapturePolicy`.
 @MainActor

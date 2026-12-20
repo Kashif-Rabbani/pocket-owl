@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// NewWindowActionTests.swift
 
 import XCTest
@@ -199,7 +199,7 @@ final class NewWindowActionManagerTests: XCTestCase {
     func testRegularAppsAreObservedExceptRectangleItself() {
         let harness = makeHarness(apps: [App(pid: 100, bundleIdentifier: "com.example.one"),
                                          App(pid: 200, bundleIdentifier: "com.example.menubar", isRegular: false),
-                                         App(pid: 1, bundleIdentifier: "app.nook.Nook")])
+                                         App(pid: 1, bundleIdentifier: "io.github.kashif-rabbani.PocketOwl")])
 
         XCTAssertEqual(harness.spy.attachedPids, [100])
         XCTAssertEqual(harness.manager.observedProcessIdentifiers, [100])

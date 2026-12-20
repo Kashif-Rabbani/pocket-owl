@@ -2,7 +2,7 @@
 // Automation options: start when an external display, power or a selected app is
 // present (any/all), power-disconnect grace, pause while locked, battery cutoff.
 import AppKit
-import NookCore
+import OwlCore
 import SwiftUI
 import UniformTypeIdentifiers
 

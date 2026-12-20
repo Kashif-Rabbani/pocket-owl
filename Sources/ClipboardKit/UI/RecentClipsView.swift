@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Compact clipboard rows for the Nook popover. Original Nook code, 2026.
+// Compact clipboard rows for the Pocket Owl popover. Original Pocket Owl code, 2026.
 import SwiftUI
 
 extension ClipboardStore {

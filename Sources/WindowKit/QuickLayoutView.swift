@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Nook popover grid of window layouts. Original Nook code, 2026.
+// Pocket Owl popover grid of window layouts. Original Pocket Owl code, 2026.
 import AppKit
-import NookCore
+import OwlCore
 import SwiftUI
 
 struct QuickLayoutView: View {

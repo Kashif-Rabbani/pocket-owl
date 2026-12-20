@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 import XCTest
-@testable import NookCore
+@testable import OwlCore
 
 @MainActor
 final class ConfirmTests: XCTestCase {

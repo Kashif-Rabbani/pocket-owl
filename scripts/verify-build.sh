@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Bundle gate (PLAN.md section 4.3) for build/Nook.app (or the path given). Exits 1 on any finding.
+# Bundle gate (PLAN.md section 4.3) for build/Pocket Owl.app (or the path given). Exits 1 on any finding.
 set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="${1:-$ROOT/build/Nook.app}"
-BIN="$APP/Contents/MacOS/Nook"
+APP="${1:-$ROOT/build/Pocket Owl.app}"
+BIN="$APP/Contents/MacOS/PocketOwl"
 fail=0
 bad() { echo "FAIL: $*"; fail=1; }
 
@@ -15,7 +15,7 @@ bad() { echo "FAIL: $*"; fail=1; }
 codesign --verify --strict --deep "$APP" 2>&1 || bad "codesign --verify --strict --deep"
 
 info="$(codesign -dv --verbose=4 "$APP" 2>&1)"
-grep -q '^Identifier=app\.nook\.Nook$' <<<"$info" || bad "signing identifier is not app.nook.Nook"
+grep -q '^Identifier=io\.github\.kashif-rabbani\.PocketOwl$' <<<"$info" || bad "signing identifier is not io.github.kashif-rabbani.PocketOwl"
 grep -Eq '^CodeDirectory .*flags=0x[0-9a-f]+\([^)]*runtime[^)]*\)' <<<"$info" || bad "hardened runtime flag missing"
 
 ents="$(codesign -d --entitlements - --xml "$APP" 2>/dev/null)"
@@ -36,11 +36,11 @@ hits="$(strings -a "$BIN" | grep -E 'https?://')"
 
 # Bundle contents: only these paths.
 extra="$(cd "$APP/Contents" && find . -mindepth 1 \
-    ! -path ./Info.plist ! -path ./PkgInfo ! -path ./MacOS ! -path ./MacOS/Nook \
+    ! -path ./Info.plist ! -path ./PkgInfo ! -path ./MacOS ! -path ./MacOS/PocketOwl \
     ! -path ./Resources ! -path ./Resources/Assets.car \
     ! -path ./_CodeSignature ! -path './_CodeSignature/*')"
 [ -n "$extra" ] && bad "unexpected bundle contents: $extra"
-[ -e "$APP/Contents/MacOS/Nook" ] || bad "missing executable"
+[ -e "$APP/Contents/MacOS/PocketOwl" ] || bad "missing executable"
 
 if [ "$fail" -ne 0 ]; then
     echo "verify-build: FAILED"

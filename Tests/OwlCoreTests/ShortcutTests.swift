@@ -2,7 +2,7 @@
 import AppKit
 import Carbon.HIToolbox
 import XCTest
-@testable import NookCore
+@testable import OwlCore
 
 final class ShortcutTests: XCTestCase {
     func testDictionaryRoundTrip() throws {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
-import NookCore
+import OwlCore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -151,7 +151,7 @@ struct ClipboardSettingsView: View {
 
 /// Shortcut recorder bound to a defaults key; `HotKeyCenter.bind` picks up the change.
 struct ShortcutField: NSViewRepresentable {
-    let settings: NookCore.Settings
+    let settings: OwlCore.Settings
     let key: SettingKey<Shortcut?>
 
     func makeNSView(context: Context) -> ShortcutRecorderView {

@@ -2,7 +2,7 @@
 // F5 facade. Takes the window-management lifecycle from Rectangle's AppDelegate
 // (MIT, (c) Ryan Hanson): config load, Accessibility wait, manager creation, MacTiling check.
 import AppKit
-import NookCore
+import OwlCore
 import SwiftUI
 
 @MainActor
@@ -57,7 +57,7 @@ public final class WindowFeature {
         })
     }
 
-    /// A pid the popover may act on: not nil, not invalid and never Nook itself.
+    /// A pid the popover may act on: not nil, not invalid and never Pocket Owl itself.
     nonisolated static func validTarget(_ pid: pid_t?, ownPID: pid_t = ProcessInfo.processInfo.processIdentifier) -> pid_t? {
         guard let pid, pid > 0, pid != ownPID else { return nil }
         return pid

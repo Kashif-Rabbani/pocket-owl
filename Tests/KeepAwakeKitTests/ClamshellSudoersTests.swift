@@ -2,23 +2,23 @@
 // Exact strings for the one root action, and the command flow with an injected runner.
 // Nothing here starts a process.
 import XCTest
-import NookCore
+import OwlCore
 @testable import KeepAwakeKit
 
 final class ClamshellSudoersTests: XCTestCase {
     private let expectedInstall501 =
         "/bin/mkdir -p /etc/sudoers.d"
         + " && /bin/echo '#501 ALL=(root) NOPASSWD: /usr/bin/pmset disablesleep 1, /usr/bin/pmset disablesleep 0'"
-        + " > /etc/sudoers.d/nook-clamshell.tmp"
-        + " && /bin/chmod 0440 /etc/sudoers.d/nook-clamshell.tmp"
-        + " && /usr/sbin/visudo -c -f /etc/sudoers.d/nook-clamshell.tmp"
-        + " && /bin/mv -f /etc/sudoers.d/nook-clamshell.tmp /etc/sudoers.d/nook-clamshell"
-        + " || { /bin/rm -f /etc/sudoers.d/nook-clamshell.tmp; exit 1; }"
+        + " > /etc/sudoers.d/pocketowl-clamshell.tmp"
+        + " && /bin/chmod 0440 /etc/sudoers.d/pocketowl-clamshell.tmp"
+        + " && /usr/sbin/visudo -c -f /etc/sudoers.d/pocketowl-clamshell.tmp"
+        + " && /bin/mv -f /etc/sudoers.d/pocketowl-clamshell.tmp /etc/sudoers.d/pocketowl-clamshell"
+        + " || { /bin/rm -f /etc/sudoers.d/pocketowl-clamshell.tmp; exit 1; }"
 
     func testRuleIsExact() {
         XCTAssertEqual(ClamshellRule.clamshellRule(uid: 501),
                        "#501 ALL=(root) NOPASSWD: /usr/bin/pmset disablesleep 1, /usr/bin/pmset disablesleep 0")
-        XCTAssertEqual(ClamshellRule.rulePath, "/etc/sudoers.d/nook-clamshell")
+        XCTAssertEqual(ClamshellRule.rulePath, "/etc/sudoers.d/pocketowl-clamshell")
     }
 
     func testInstallCommandIsExactForUid501() {
@@ -40,7 +40,7 @@ final class ClamshellSudoersTests: XCTestCase {
     }
 
     func testRemoveAndToggleCommandsAreExact() {
-        XCTAssertEqual(ClamshellRule.removeCommand, "/bin/rm -f /etc/sudoers.d/nook-clamshell")
+        XCTAssertEqual(ClamshellRule.removeCommand, "/bin/rm -f /etc/sudoers.d/pocketowl-clamshell")
         XCTAssertEqual(ClamshellRule.toggleOnArguments, ["-n", "/usr/bin/pmset", "disablesleep", "1"])
         XCTAssertEqual(ClamshellRule.toggleOffArguments, ["-n", "/usr/bin/pmset", "disablesleep", "0"])
     }
@@ -147,7 +147,7 @@ final class ClamshellSudoersTests: XCTestCase {
         wait(for: [done], timeout: 5)
         XCTAssertEqual(fake.calls.map(\.1), [[
             "-e",
-            "do shell script \"/bin/rm -f /etc/sudoers.d/nook-clamshell\" with administrator privileges with prompt \"\(ClamshellRule.removePrompt)\"",
+            "do shell script \"/bin/rm -f /etc/sudoers.d/pocketowl-clamshell\" with administrator privileges with prompt \"\(ClamshellRule.removePrompt)\"",
         ]])
     }
 
@@ -167,7 +167,7 @@ final class ClamshellSudoersTests: XCTestCase {
     // MARK: - Remove waits for the restore it triggers
 
     private func makePrefs() -> KeepAwakeSettings {
-        let name = "nook.keepawake.tests.\(UUID().uuidString)"
+        let name = "pocketowl.keepawake.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         addTeardownBlock { defaults.removePersistentDomain(forName: name) }
         return KeepAwakeSettings(store: Settings(defaults: defaults))
@@ -175,7 +175,7 @@ final class ClamshellSudoersTests: XCTestCase {
 
     private static let removeArgs = [
         "-e",
-        "do shell script \"/bin/rm -f /etc/sudoers.d/nook-clamshell\" with administrator privileges with prompt \"\(ClamshellRule.removePrompt)\"",
+        "do shell script \"/bin/rm -f /etc/sudoers.d/pocketowl-clamshell\" with administrator privileges with prompt \"\(ClamshellRule.removePrompt)\"",
     ]
 
     /// Sleep disabled (marker set) and the lid option on: Remove turns the option off,

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Nook static security gate (PLAN.md section 4.2). Exits 1 on any finding.
+# Pocket Owl static security gate (PLAN.md section 4.2). Exits 1 on any finding.
 #
 #   scripts/security-check.sh               scan the repo
 #   scripts/security-check.sh --self-test   prove the gate fails on known-bad fixtures
 #
-# Env: NOOK_ROOT (repo to scan, default: this script's repo),
-#      NOOK_UPSTREAM_RECTANGLE (upstream Rectangle checkout for the origin-header check,
+# Env: OWL_ROOT (repo to scan, default: this script's repo),
+#      OWL_UPSTREAM_RECTANGLE (upstream Rectangle checkout for the origin-header check,
 #      default: ../Rectangle beside the repo; skipped with a note if absent).
 #
 # This file and verify-build.sh hold the banned patterns themselves, so they are not
@@ -16,8 +16,8 @@
 set -u
 
 SCRIPT_PATH="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
-ROOT="${NOOK_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
-UPSTREAM_RECTANGLE="${NOOK_UPSTREAM_RECTANGLE:-$ROOT/../Rectangle}"
+ROOT="${OWL_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+UPSTREAM_RECTANGLE="${OWL_UPSTREAM_RECTANGLE:-$ROOT/../Rectangle}"
 
 # ---------------------------------------------------------------- patterns
 
@@ -29,15 +29,15 @@ URL_PATTERN='https?://'
 UPSTREAM_NAMES='vorssaint|rectangleapp|knollsoft|exelban|raycast'
 
 # Allowed-in-one-place table (PLAN 4.2). Entries ending in / are directory prefixes.
-ALLOW_PROCESS="Sources/NookCore/Proc.swift"
-ALLOW_SECITEM="Sources/NookCore/KeychainKey.swift"
+ALLOW_PROCESS="Sources/OwlCore/Proc.swift"
+ALLOW_SECITEM="Sources/OwlCore/KeychainKey.swift"
 # Tests/KeepAwakeKitTests/: exact sudoers rule / install command string tests (PLAN 4.1).
-# Tests/NookCoreTests/ProcTests.swift: asserts the fixed tool paths.
-ALLOW_ROOT_INSTALL="Sources/KeepAwakeKit/ClamshellSudoers.swift Sources/NookCore/Proc.swift Tests/KeepAwakeKitTests/ Tests/NookCoreTests/ProcTests.swift"
-ALLOW_KILL="Sources/MemoryKit/ProcessTerminator.swift Sources/NookCore/Proc.swift"
+# Tests/OwlCoreTests/ProcTests.swift: asserts the fixed tool paths.
+ALLOW_ROOT_INSTALL="Sources/KeepAwakeKit/ClamshellSudoers.swift Sources/OwlCore/Proc.swift Tests/KeepAwakeKitTests/ Tests/OwlCoreTests/ProcTests.swift"
+ALLOW_KILL="Sources/MemoryKit/ProcessTerminator.swift Sources/OwlCore/Proc.swift"
 # WindowKit/Config/Config.swift: Rectangle's config import deletes the imported file
-# inside Nook's own support dir after load/refusal. Tests/: temp-dir cleanup.
-ALLOW_REMOVE="Sources/NookCore/PrivateFiles.swift Sources/ClipboardKit/Engine/ClipboardStore.swift Sources/WindowKit/Config/Config.swift Tests/"
+# inside Pocket Owl's own support dir after load/refusal. Tests/: temp-dir cleanup.
+ALLOW_REMOVE="Sources/OwlCore/PrivateFiles.swift Sources/ClipboardKit/Engine/ClipboardStore.swift Sources/WindowKit/Config/Config.swift Tests/"
 ALLOW_TAP_CREATE="Sources/WindowKit/Utilities/EventMonitor.swift"
 # Rectangle (minus the dropped extras) posts no CGEvents, so WindowKit has no post sites.
 ALLOW_POST="Sources/ClipboardKit/Engine/Paster.swift Sources/KeepAwakeKit/KeepAwakeManager.swift"
@@ -51,26 +51,26 @@ NO_PUBLIC_LOGS="Sources/ClipboardKit/ Sources/StorageKit/ Sources/MemoryKit/"
 
 self_test() {
     local tmp fixture status=0 n=0
-    tmp="$(mktemp -d "${TMPDIR:-/tmp}/nook-gate-selftest.XXXXXX")" || return 1
+    tmp="$(mktemp -d "${TMPDIR:-/tmp}/pocketowl-gate-selftest.XXXXXX")" || return 1
 
     make_fixture() { # $1 = dir
         local d="$1"
-        mkdir -p "$d/Sources/NookCore" "$d/Sources/WindowKit/Foo" "$d/Sources/ClipboardKit/Engine" \
+        mkdir -p "$d/Sources/OwlCore" "$d/Sources/WindowKit/Foo" "$d/Sources/ClipboardKit/Engine" \
                  "$d/Sources/StorageKit" "$d/Sources/MemoryKit" "$d/Sources/KeepAwakeKit" "$d/Resources" \
                  "$d/upstream/Rectangle/Foo" "$d/Tests/ClipboardKitTests"
-        printf '// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: "Nook")\n' > "$d/Package.swift"
+        printf '// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: "Pocket Owl")\n' > "$d/Package.swift"
         cp "$ROOT/Resources/Info.plist" "$d/Resources/Info.plist"
-        printf 'import Foundation\nlet p = Process()\n// /usr/bin/osascript tool path\n' > "$d/Sources/NookCore/Proc.swift"
+        printf 'import Foundation\nlet p = Process()\n// /usr/bin/osascript tool path\n' > "$d/Sources/OwlCore/Proc.swift"
         # Comment-only URL / Process( / upstream name, and .system( must all pass.
-        printf '// See https://example.com and Process( and vorssaint in a comment.\n/* http://example.org */\nimport SwiftUI\nlet f = Font.system(size: 12)\nlet i = ProcessInfo.processInfo\nlet t = ProcessTerminator()\nlet l = \"Top Processes\"\n' > "$d/Sources/NookCore/Clean.swift"
-        printf '// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.\nstruct Bar {}\n' > "$d/Sources/WindowKit/Foo/Bar.swift"
+        printf '// See https://example.com and Process( and vorssaint in a comment.\n/* http://example.org */\nimport SwiftUI\nlet f = Font.system(size: 12)\nlet i = ProcessInfo.processInfo\nlet t = ProcessTerminator()\nlet l = \"Top Processes\"\n' > "$d/Sources/OwlCore/Clean.swift"
+        printf '// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.\nstruct Bar {}\n' > "$d/Sources/WindowKit/Foo/Bar.swift"
         printf 'struct Bar {}\n' > "$d/upstream/Rectangle/Foo/Bar.swift"
         printf 'let link = "https://example.com"\n' > "$d/Tests/ClipboardKitTests/KindFixtures.swift"
-        printf '// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright (C) 2026 Vorssaint\n// Modified for Nook, 2026\nfinal class KeepAwakeManager {}\n' > "$d/Sources/KeepAwakeKit/KeepAwakeManager.swift"
+        printf '// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright (C) 2026 Vorssaint\n// Modified for Pocket Owl, 2026\nfinal class KeepAwakeManager {}\n' > "$d/Sources/KeepAwakeKit/KeepAwakeManager.swift"
     }
 
     run_gate() { # $1 = dir
-        NOOK_ROOT="$1" NOOK_UPSTREAM_RECTANGLE="$1/upstream" /bin/bash "$SCRIPT_PATH" >"$1.log" 2>&1
+        OWL_ROOT="$1" OWL_UPSTREAM_RECTANGLE="$1/upstream" /bin/bash "$SCRIPT_PATH" >"$1.log" 2>&1
     }
 
     expect() { # $1 = expected exit (0/1), $2 = name, $3 = mutation command run inside the fixture
@@ -103,7 +103,7 @@ self_test() {
     expect 1 "execv( call" "printf 'execv(path, argv)\n' > Sources/MemoryKit/Bad.swift"
     expect 1 "https:// literal in code" "printf 'let u = \"https://example.com\"\n' > Sources/ClipboardKit/Engine/Bad.swift"
     expect 1 "http:// literal in a plist" "plutil -insert Foo -string 'http://example.com' Resources/Info.plist"
-    expect 1 "upstream name in code" "printf 'let id = \"com.knollsoft.Rectangle\"\n' > Sources/NookCore/Bad.swift"
+    expect 1 "upstream name in code" "printf 'let id = \"com.knollsoft.Rectangle\"\n' > Sources/OwlCore/Bad.swift"
     expect 1 ".package( in Package.swift" "printf 'let d = [.package(url: \"x\", from: \"1.0.0\")]\n' >> Package.swift"
     expect 1 "Package.resolved present" "printf '{}' > Package.resolved"
     expect 1 "privacy: .public in ClipboardKit" "printf 'log.info(x, privacy: .public)\n' > Sources/ClipboardKit/Engine/Bad.swift"
@@ -119,17 +119,17 @@ self_test() {
     expect 1 "tapCreate outside EventMonitor" "printf 'CGEvent.tapCreate()\n' > Sources/WindowKit/Foo/Tap.swift"
     expect 1 "postToPid outside allowed sites" "printf 'e.postToPid(1)\n' > Sources/MemoryKit/Bad.swift"
     expect 1 "_AXUIElementGetWindow outside allowed sites" "printf '_AXUIElementGetWindow(e, &id)\n' > Sources/MemoryKit/Bad.swift"
-    expect 1 "NSClassFromString" "printf 'let c = NSClassFromString(n)\n' > Sources/NookCore/Bad.swift"
-    expect 1 "NSSelectorFromString" "printf 'let s = NSSelectorFromString(n)\n' > Sources/NookCore/Bad.swift"
-    expect 1 "@_silgen_name" "printf '@_silgen_name(\"f\") func f()\n' > Sources/NookCore/Bad.swift"
-    expect 1 "CFBundleLoadExecutable" "printf '_ = CFBundleLoadExecutable(b)\n' > Sources/NookCore/Bad.swift"
-    expect 1 "Bundle(path:).load()" "printf '_ = Bundle(path: p)?.load()\n' > Sources/NookCore/Bad.swift"
-    expect 1 "bundle.load() on a Bundle variable" "printf '_ = bundle.load()\n' > Sources/NookCore/Bad.swift"
-    expect 0 "unrelated .load() calls pass" "printf 'try store.load()\nview.loadView()\nlet b = Bundle.main.bundleURL\n' > Sources/NookCore/Load.swift"
-    expect 1 "dlopen" "printf 'dlopen(nil, 0)\n' > Sources/NookCore/Bad.swift"
-    expect 1 "/bin/sh" "printf 'let sh = \"/bin/sh\"\n' > Sources/NookCore/Bad.swift"
-    expect 1 "system( call" "printf 'system(\"ls\")\n' > Sources/NookCore/Bad.swift"
-    expect 1 "entitlements file" "printf '<plist/>' > Resources/Nook.entitlements"
+    expect 1 "NSClassFromString" "printf 'let c = NSClassFromString(n)\n' > Sources/OwlCore/Bad.swift"
+    expect 1 "NSSelectorFromString" "printf 'let s = NSSelectorFromString(n)\n' > Sources/OwlCore/Bad.swift"
+    expect 1 "@_silgen_name" "printf '@_silgen_name(\"f\") func f()\n' > Sources/OwlCore/Bad.swift"
+    expect 1 "CFBundleLoadExecutable" "printf '_ = CFBundleLoadExecutable(b)\n' > Sources/OwlCore/Bad.swift"
+    expect 1 "Bundle(path:).load()" "printf '_ = Bundle(path: p)?.load()\n' > Sources/OwlCore/Bad.swift"
+    expect 1 "bundle.load() on a Bundle variable" "printf '_ = bundle.load()\n' > Sources/OwlCore/Bad.swift"
+    expect 0 "unrelated .load() calls pass" "printf 'try store.load()\nview.loadView()\nlet b = Bundle.main.bundleURL\n' > Sources/OwlCore/Load.swift"
+    expect 1 "dlopen" "printf 'dlopen(nil, 0)\n' > Sources/OwlCore/Bad.swift"
+    expect 1 "/bin/sh" "printf 'let sh = \"/bin/sh\"\n' > Sources/OwlCore/Bad.swift"
+    expect 1 "system( call" "printf 'system(\"ls\")\n' > Sources/OwlCore/Bad.swift"
+    expect 1 "entitlements file" "printf '<plist/>' > Resources/PocketOwl.entitlements"
     expect 1 "xib file" "printf '<xib/>' > Sources/WindowKit/Foo/View.xib"
     expect 1 "CFBundleURLTypes in Info.plist" "plutil -insert CFBundleURLTypes -array Resources/Info.plist"
     expect 1 "NSAppleEventsUsageDescription in Info.plist" "plutil -insert NSAppleEventsUsageDescription -string x Resources/Info.plist"
@@ -153,7 +153,7 @@ fi
 
 cd "$ROOT" || { echo "FAIL: cannot cd to $ROOT"; exit 1; }
 fail=0
-LIST="$(mktemp "${TMPDIR:-/tmp}/nook-gate.XXXXXX")"
+LIST="$(mktemp "${TMPDIR:-/tmp}/pocketowl-gate.XXXXXX")"
 trap 'rm -f "$LIST"' EXIT
 
 # NUL-separated list of text files to scan.
@@ -248,7 +248,7 @@ else
         plutil -extract "$key" raw -o - "$PLIST" >/dev/null 2>&1 && report "forbidden Info.plist key" "$key"
     done
     [ "$(plutil -extract LSUIElement raw -o - "$PLIST" 2>/dev/null)" = "true" ] || report "Info.plist" "LSUIElement must be true"
-    [ "$(plutil -extract CFBundleIdentifier raw -o - "$PLIST" 2>/dev/null)" = "app.nook.Nook" ] || report "Info.plist" "CFBundleIdentifier must be app.nook.Nook"
+    [ "$(plutil -extract CFBundleIdentifier raw -o - "$PLIST" 2>/dev/null)" = "io.github.kashif-rabbani.PocketOwl" ] || report "Info.plist" "CFBundleIdentifier must be io.github.kashif-rabbani.PocketOwl"
 fi
 
 # ---------------------------------------------------------------- origin / license headers
@@ -263,7 +263,7 @@ need() { # file, required fixed strings...
 }
 
 for f in KeepAwakeManager KeepAwakeAutomation ClamshellSudoers LidState Battery; do
-    need "Sources/KeepAwakeKit/$f.swift" "SPDX-License-Identifier: GPL-3.0-or-later" "Copyright (C) 2026 Vorssaint" "Modified for Nook"
+    need "Sources/KeepAwakeKit/$f.swift" "SPDX-License-Identifier: GPL-3.0-or-later" "Copyright (C) 2026 Vorssaint" "Modified for Pocket Owl"
 done
 need Sources/StorageKit/DiskCapacity.swift "Derived from vorssaint-utils (GPL-3.0-or-later)"
 need Sources/MemoryKit/MemoryMath.swift "Derived from Stats (MIT, (c) Serhiy Mytrovtsiy)"
@@ -279,7 +279,7 @@ if [ -d "$UPSTREAM_RECTANGLE/Rectangle" ]; then
     done < <([ -d Tests/WindowKitTests ] && find Tests/WindowKitTests -type f -name '*.swift' -print0)
 else
     # Fail closed without the upstream tree: every WindowKit source needs the origin line
-    # except the files PLAN section 2 lists as new for Nook.
+    # except the files PLAN section 2 lists as new for Pocket Owl.
     echo "note: $UPSTREAM_RECTANGLE not found; requiring the Rectangle origin line on all WindowKit sources except new files"
     while IFS= read -r -d '' f; do
         case "${f#Sources/WindowKit/}" in

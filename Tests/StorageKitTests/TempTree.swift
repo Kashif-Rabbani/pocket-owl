@@ -8,7 +8,7 @@ final class TempTree {
 
     init() throws {
         root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("nook-storage-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("pocketowl-storage-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     }
 

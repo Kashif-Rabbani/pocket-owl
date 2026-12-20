@@ -19,7 +19,7 @@ final class QuickLayoutTests: XCTestCase {
         XCTAssertEqual(WindowFeature.validTarget(42, ownPID: 100), 42)
     }
 
-    func testPerformRefusesNookAndNil() {
+    func testPerformRefusesSelfAndNil() {
         XCTAssertFalse(WindowFeature.shared.perform(.leftHalf, onPID: nil))
         XCTAssertFalse(WindowFeature.shared.perform(.leftHalf, onPID: ProcessInfo.processInfo.processIdentifier))
     }

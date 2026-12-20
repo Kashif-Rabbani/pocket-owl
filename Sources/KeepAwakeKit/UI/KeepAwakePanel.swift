@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Keep Awake card for the Nook popover. Original layout written for Nook after
+// Keep Awake card for the Pocket Owl popover. Original layout written for Pocket Owl after
 // screenshots 01 (idle) and 04 (active).
-import NookCore
+import OwlCore
 import SwiftUI
 
 struct KeepAwakePanel: View {
@@ -153,7 +153,7 @@ struct KeepAwakePanel: View {
                     KeepAwakeIconPicker(prefs: prefs)
                     optionToggle(icon: "display", title: "Allow the display to sleep",
                                  isOn: prefs.binding(KeepAwakeKeys.allowDisplaySleep))
-                    optionToggle(icon: "play.circle", title: "Keep Awake when Nook opens",
+                    optionToggle(icon: "play.circle", title: "Keep Awake when Pocket Owl opens",
                                  isOn: prefs.binding(KeepAwakeKeys.startOnLaunch))
                     automationRow
                     optionToggle(icon: "cursorarrow.motionlines", title: "Move pointer slightly",

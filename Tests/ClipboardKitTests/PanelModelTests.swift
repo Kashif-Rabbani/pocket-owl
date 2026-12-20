@@ -68,7 +68,7 @@ final class PanelModelTests: ClipboardTestCase {
 
     override func setUp() async throws {
         try await super.setUp()
-        pasteboard = NSPasteboard(name: NSPasteboard.Name("app.nook.test.\(UUID().uuidString)"))
+        pasteboard = NSPasteboard(name: NSPasteboard.Name("io.github.kashif-rabbani.PocketOwl.test.\(UUID().uuidString)"))
         Paster.pasteboard = pasteboard
         Paster.settings = settings
     }

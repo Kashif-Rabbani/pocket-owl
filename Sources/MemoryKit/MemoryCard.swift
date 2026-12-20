@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Memory card for the Nook popover. Original Nook code, 2026.
+// Memory card for the Pocket Owl popover. Original Pocket Owl code, 2026.
 import SwiftUI
 
 struct MemoryCard: View {
@@ -39,7 +39,7 @@ struct MemoryCard: View {
                         .controlSize(.mini)
                         .labelsHidden()
                 }
-                Text(model.menuBarItemVisible ? "This is Nook's RAM item in the menu bar." : "Hidden. Open details from here.")
+                Text(model.menuBarItemVisible ? "This is Pocket Owl's RAM item in the menu bar." : "Hidden. Open details from here.")
                     .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
             }
@@ -58,7 +58,7 @@ struct MemoryCard: View {
             .frame(width: 34, height: 26)
             .background(Capsule().fill(Color.primary.opacity(0.10)))
             .accessibilityElement()
-            .accessibilityLabel(percent.map { "Nook RAM menu bar item, \($0) percent" } ?? "Nook RAM menu bar item")
+            .accessibilityLabel(percent.map { "Pocket Owl RAM menu bar item, \($0) percent" } ?? "Pocket Owl RAM menu bar item")
     }
 }
 

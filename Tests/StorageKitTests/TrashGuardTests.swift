@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import XCTest
-import NookCore
+import OwlCore
 @testable import StorageKit
 
 final class TrashGuardTests: XCTestCase {

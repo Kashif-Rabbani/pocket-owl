@@ -1,25 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Keep Awake preferences over NookCore.Settings. Every stored value is untrusted:
+// Keep Awake preferences over OwlCore.Settings. Every stored value is untrusted:
 // each key sanitizes on read (enum fallback, allowed-value sets, clamps).
 import AppKit
 import Combine
-import NookCore
+import OwlCore
 
-/// Nook-mark variants first, then SF Symbols. An unknown stored value (e.g. the old "tray") falls back to `.nook`.
+/// owl mark variants first, then SF Symbols. An unknown stored value (e.g. the old "tray") falls back to `.owl`.
 enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
-    case nook, nookSolid, nookMeter, nookNight, nookGlow
+    case owl, owlSolid, owlWink, owlNight, owlGlow
     case coffee, eye, moon, lightbulb
 
     var id: String { rawValue }
 
-    /// Non-nil for the Nook-mark variants.
-    var glyphStyle: NookGlyph.Style? {
+    /// Non-nil for the owl mark variants.
+    var glyphStyle: OwlGlyph.Style? {
         switch self {
-        case .nook: .classic
-        case .nookSolid: .solid
-        case .nookMeter: .meter
-        case .nookNight: .night
-        case .nookGlow: .glow
+        case .owl: .classic
+        case .owlSolid: .solid
+        case .owlWink: .wink
+        case .owlNight: .night
+        case .owlGlow: .glow
         case .coffee, .eye, .moon, .lightbulb: nil
         }
     }
@@ -37,11 +37,11 @@ enum KeepAwakeActiveIcon: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .nook: "Nook"
-        case .nookSolid: "Nook solid"
-        case .nookMeter: "Nook meter"
-        case .nookNight: "Nook night"
-        case .nookGlow: "Nook glow"
+        case .owl: "Owl"
+        case .owlSolid: "Owl solid"
+        case .owlWink: "Owl wink"
+        case .owlNight: "Owl night"
+        case .owlGlow: "Owl glow"
         case .coffee: "Coffee"
         case .eye: "Eye"
         case .moon: "Moon"
@@ -114,7 +114,7 @@ enum KeepAwakeKeys {
             return dict
         })
 
-    static let activeIcon = SettingKey<KeepAwakeActiveIcon>.enumeration("keepAwake.activeIcon", default: .nook)
+    static let activeIcon = SettingKey<KeepAwakeActiveIcon>.enumeration("keepAwake.activeIcon", default: .owl)
     static let iconTint = SettingKey<KeepAwakeIconTint>.enumeration("keepAwake.iconTint", default: .orange)
     static let allowDisplaySleep = SettingKey<Bool>.bool("keepAwake.allowDisplaySleep", default: false)
     static let startOnLaunch = SettingKey<Bool>.bool("keepAwake.startOnLaunch", default: false)

@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// NewWindowActionManager.swift
 
 import Cocoa
@@ -380,7 +380,7 @@ final class AccessibilityWindowCreationObserver: WindowCreationObserving {
     /// a while after launching before its accessibility server answers.
     private static let attachAttempts = 6
 
-    private let worker = DispatchQueue(label: "app.nook.Nook.new-window-action", qos: .utility)
+    private let worker = DispatchQueue(label: "io.github.kashif-rabbani.PocketOwl.new-window-action", qos: .utility)
 
     func observeWindowCreation(pid: pid_t,
                                onReady: @escaping () -> Void,

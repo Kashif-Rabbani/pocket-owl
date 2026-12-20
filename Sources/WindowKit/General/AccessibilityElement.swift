@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// AccessibilityElement.swift
 
 import Cocoa
@@ -742,7 +742,7 @@ enum EnhancedUI: Int {
 }
 
 extension AccessibilityElement {
-    /// Nook: Rectangle's WindowAnimation is not ported, so no move is ever in flight and the
+    /// Pocket Owl: Rectangle's WindowAnimation is not ported, so no move is ever in flight and the
     /// logical frame is the current frame. Kept so call sites stay unchanged.
     var logicalFrame: CGRect { frame }
 }

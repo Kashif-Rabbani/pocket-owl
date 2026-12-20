@@ -3,7 +3,7 @@ import os
 
 /// Logging entry point. Interpolate every dynamic value with `privacy: .private`.
 public enum Log {
-    public static let subsystem = "app.nook.Nook"
+    public static let subsystem = "io.github.kashif-rabbani.PocketOwl"
 
     public static func make(_ category: String) -> Logger {
         Logger(subsystem: subsystem, category: category)

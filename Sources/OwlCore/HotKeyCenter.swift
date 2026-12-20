@@ -11,8 +11,8 @@ public final class HotKeyCenter {
     /// Same name WindowKit's recorders post, so every recorder suspends every hotkey.
     public static let recordingNotification = Notification.Name("shortcutRecording")
 
-    /// 'NOOK'
-    nonisolated static let signature: OSType = 0x4E4F_4F4B
+    /// 'POWL'
+    nonisolated static let signature: OSType = 0x504F_574C
 
     private struct Entry {
         let carbonID: UInt32

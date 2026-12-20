@@ -11,7 +11,7 @@ final class MonitorAndPasterTests: ClipboardTestCase {
 
     override func setUp() async throws {
         try await super.setUp()
-        pasteboard = NSPasteboard(name: NSPasteboard.Name("app.nook.test.\(UUID().uuidString)"))
+        pasteboard = NSPasteboard(name: NSPasteboard.Name("io.github.kashif-rabbani.PocketOwl.test.\(UUID().uuidString)"))
         Paster.pasteboard = pasteboard
         Paster.settings = settings
     }
@@ -167,7 +167,7 @@ final class MonitorAndPasterTests: ClipboardTestCase {
         Paster.store = store
         let e = try XCTUnwrap(store.add(.text("x"), sourceBundleID: nil, sourceName: nil))
         XCTAssertFalse(Paster.paste(e, into: nil))
-        XCTAssertFalse(Paster.isValidTarget(NSRunningApplication.current), "never paste into Nook itself")
+        XCTAssertFalse(Paster.isValidTarget(NSRunningApplication.current), "never paste into Pocket Owl itself")
         XCTAssertEqual(pasteboard.string(forType: .string), "x", "still copied")
     }
 }

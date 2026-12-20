@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import CryptoKit
-import NookCore
+import OwlCore
 import XCTest
 @testable import ClipboardKit
 
@@ -314,7 +314,7 @@ final class ClipboardStoreKeyLifecycleTests: ClipboardTestCase {
 
     func testFirstRunRotatesAwayAnyPreexistingKey() throws {
         _ = try makeRotatingStore()
-        XCTAssertEqual(provider.rotations, 1, "no history proves the Keychain item is Nook's")
+        XCTAssertEqual(provider.rotations, 1, "no history proves the Keychain item is Pocket Owl's")
     }
 
     func testReadableIndexKeepsKey() throws {

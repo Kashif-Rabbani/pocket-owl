@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds build/Nook.app offline: swift build -> stage bundle -> actool -> codesign.
+# Builds build/Pocket Owl.app offline: swift build -> stage bundle -> actool -> codesign.
 #
-#   scripts/build.sh             build and sign build/Nook.app
+#   scripts/build.sh             build and sign build/Pocket Owl.app
 #   scripts/build.sh --install   also copy it to /Applications
 #
-# Signing identity: $NOOK_SIGN_IDENTITY if set ("-" = ad-hoc), else the first valid
+# Signing identity: $OWL_SIGN_IDENTITY if set ("-" = ad-hoc), else the first valid
 # "Apple Development:" identity in the keychain, else ad-hoc. Hardened runtime, no entitlements.
 set -euo pipefail
 
@@ -23,11 +23,11 @@ done
 swift build -c release --arch arm64
 BIN_DIR="$(swift build -c release --arch arm64 --show-bin-path)"
 
-STAGE="$(mktemp -d "${TMPDIR:-/tmp}/nook-build.XXXXXX")"
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/pocketowl-build.XXXXXX")"
 trap 'rm -rf "$STAGE"' EXIT
-APP="$STAGE/Nook.app"
+APP="$STAGE/Pocket Owl.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN_DIR/Nook" "$APP/Contents/MacOS/Nook"
+cp "$BIN_DIR/PocketOwl" "$APP/Contents/MacOS/PocketOwl"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
@@ -39,8 +39,8 @@ if [ -d Resources/Assets.xcassets ]; then
     rm -f "$APP/Contents/Resources/AppIcon.icns"
 fi
 
-if [ -n "${NOOK_SIGN_IDENTITY:-}" ]; then
-    IDENTITY="$NOOK_SIGN_IDENTITY"
+if [ -n "${OWL_SIGN_IDENTITY:-}" ]; then
+    IDENTITY="$OWL_SIGN_IDENTITY"
 else
     IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null \
         | sed -n 's/^ *[0-9][0-9]*) \([0-9A-F]\{40\}\) "Apple Development:.*$/\1/p' | head -n 1 || true)"
@@ -52,16 +52,16 @@ fi
 
 # Notarization needs a secure timestamp (asks Apple's timestamp server); local builds stay offline.
 TIMESTAMP="--timestamp=none"
-[ "${NOOK_RELEASE:-0}" = 1 ] && TIMESTAMP="--timestamp"
-codesign --force --options runtime "$TIMESTAMP" --identifier app.nook.Nook --sign "$IDENTITY" "$APP"
+[ "${OWL_RELEASE:-0}" = 1 ] && TIMESTAMP="--timestamp"
+codesign --force --options runtime "$TIMESTAMP" --identifier io.github.kashif-rabbani.PocketOwl --sign "$IDENTITY" "$APP"
 
 mkdir -p build
-rm -rf build/Nook.app
-mv "$APP" build/Nook.app
-echo "built build/Nook.app"
+rm -rf "build/Pocket Owl.app"
+mv "$APP" "build/Pocket Owl.app"
+echo "built build/Pocket Owl.app"
 
 if [ "$INSTALL" -eq 1 ]; then
-    rm -rf /Applications/Nook.app
-    cp -R build/Nook.app /Applications/Nook.app
-    echo "installed /Applications/Nook.app"
+    rm -rf "/Applications/Pocket Owl.app"
+    cp -R "build/Pocket Owl.app" "/Applications/Pocket Owl.app"
+    echo "installed /Applications/Pocket Owl.app"
 fi

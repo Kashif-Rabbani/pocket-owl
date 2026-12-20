@@ -1,6 +1,6 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// ActiveSideSplitRatios.swift
-// Nook: the per-screen ratio memory only served cooperative corner resize (dropped),
+// Pocket Owl: the per-screen ratio memory only served cooperative corner resize (dropped),
 // so only the configured split ratios remain.
 
 import Cocoa

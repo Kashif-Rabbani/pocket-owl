@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
-import NookCore
+import OwlCore
 
 /// One row of the top-processes list.
 public struct SampledProcess: Sendable, Equatable {
@@ -10,7 +10,7 @@ public struct SampledProcess: Sendable, Equatable {
     public var identity: ProcIdentity?
 }
 
-/// Runs `top` through NookCore.Proc only while the popup is open, every 2 s, off the main thread.
+/// Runs `top` through OwlCore.Proc only while the popup is open, every 2 s, off the main thread.
 @MainActor
 final class ProcessSampler {
     var onUpdate: (([SampledProcess]) -> Void)?

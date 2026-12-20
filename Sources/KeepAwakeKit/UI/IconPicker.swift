@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Active menu-bar icon (5 Nook-mark variants, 4 SF Symbols) and its color (6 choices).
+// Active menu-bar icon (5 owl mark variants, 4 SF Symbols) and its color (6 choices).
 import SwiftUI
 
 struct KeepAwakeIconPicker: View {

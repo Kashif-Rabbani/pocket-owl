@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Carbon.HIToolbox
 import XCTest
-@testable import NookCore
+@testable import OwlCore
 
 final class SettingsTests: XCTestCase {
     enum Mode: String { case one, two }
@@ -11,7 +11,7 @@ final class SettingsTests: XCTestCase {
     var settings: Settings!
 
     override func setUp() {
-        suiteName = "nook-tests-\(UUID().uuidString)"
+        suiteName = "pocketowl-tests-\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
         settings = Settings(defaults: defaults)
     }

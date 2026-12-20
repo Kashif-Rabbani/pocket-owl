@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 import Cocoa
 
 /// Keeps corner targets and shared display boundaries unchanged when early snapping is enabled.

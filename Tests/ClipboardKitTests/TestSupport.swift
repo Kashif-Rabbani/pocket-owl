@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 import CryptoKit
-import NookCore
+import OwlCore
 import XCTest
 @testable import ClipboardKit
 
@@ -21,8 +21,8 @@ class ClipboardTestCase: XCTestCase {
     }()
 
     override func setUp() async throws {
-        tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("nook-clip-\(UUID().uuidString)")
-        suiteName = "nook.test.clipboard.\(UUID().uuidString)"
+        tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("pocketowl-clip-\(UUID().uuidString)")
+        suiteName = "pocketowl.test.clipboard.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)
         settings = ClipboardSettings(settings: Settings(defaults: defaults))
     }

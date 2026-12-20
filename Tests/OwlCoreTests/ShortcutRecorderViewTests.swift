@@ -2,7 +2,7 @@
 import AppKit
 import Carbon.HIToolbox
 import XCTest
-@testable import NookCore
+@testable import OwlCore
 
 @MainActor
 final class ShortcutRecorderViewTests: XCTestCase {

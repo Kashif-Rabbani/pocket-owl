@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// TitleBarManager.swift
 
 import Cocoa
@@ -139,7 +139,7 @@ final class TitleBarTabButtonPress {
     private let sequence = TitleBarClickSequence()
     private var pendingReads = 0
 
-    init(worker: DispatchQueue = DispatchQueue(label: "app.nook.Nook.titlebar-button", qos: .userInitiated),
+    init(worker: DispatchQueue = DispatchQueue(label: "io.github.kashif-rabbani.PocketOwl.titlebar-button", qos: .userInitiated),
          applicationForWindow: @escaping (CGWindowID) -> AXUIElement? = TitleBarManager.hitTestApplication) {
         self.worker = worker
         self.applicationForWindow = applicationForWindow

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Nook v2 popover: every feature visible at once, no tabs (DESIGN-v2.md).
+// Pocket Owl v2 popover: every feature visible at once, no tabs (DESIGN-v2.md).
 import AppKit
 import ClipboardKit
 import KeepAwakeKit
-import NookCore
+import OwlCore
 import MemoryKit
 import StorageKit
 import SwiftUI
@@ -51,11 +51,11 @@ struct PopoverView: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Image(nsImage: NookGlyph.image(size: 22))
+            Image(nsImage: OwlGlyph.image(size: 22))
                 .renderingMode(.template)
                 .foregroundStyle(.primary)
                 .accessibilityHidden(true)
-            Text("Nook").font(.system(size: 15, weight: .semibold))
+            Text("Pocket Owl").font(.system(size: 15, weight: .semibold))
             Spacer()
             Text(awake.statusText ?? "Idle")
                 .font(.system(size: 11))
@@ -88,10 +88,10 @@ struct PopoverView: View {
 
     private var footer: some View {
         HStack {
-            Button("Settings…") { openSettings(nil) }
+            Button { openSettings(nil) } label: { Label("Settings", systemImage: "gearshape") }
                 .keyboardShortcut(",", modifiers: .command)
             Spacer()
-            Button("Quit Nook", action: quit)
+            Button(action: quit) { Label("Quit", systemImage: "power") }
                 .keyboardShortcut("q", modifiers: .command)
         }
         .buttonStyle(.borderless)

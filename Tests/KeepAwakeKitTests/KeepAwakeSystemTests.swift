@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Battery cutoff, battery parsing, pointer nudge bounds, settings sanitizers, icon.
 import XCTest
-import NookCore
+import OwlCore
 @testable import KeepAwakeKit
 
 final class KeepAwakeSystemTests: XCTestCase {
@@ -91,7 +91,7 @@ final class KeepAwakeSystemTests: XCTestCase {
     // MARK: Settings sanitizers
 
     private func makePrefs() -> (KeepAwakeSettings, UserDefaults) {
-        let name = "nook.keepawake.tests.\(UUID().uuidString)"
+        let name = "pocketowl.keepawake.tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         addTeardownBlock { defaults.removePersistentDomain(forName: name) }
         return (KeepAwakeSettings(store: Settings(defaults: defaults)), defaults)
@@ -100,7 +100,7 @@ final class KeepAwakeSystemTests: XCTestCase {
     func testDefaults() {
         let (prefs, _) = makePrefs()
         XCTAssertEqual(prefs[KeepAwakeKeys.duration], 60)
-        XCTAssertEqual(prefs[KeepAwakeKeys.activeIcon], .nook)
+        XCTAssertEqual(prefs[KeepAwakeKeys.activeIcon], .owl)
         XCTAssertEqual(prefs[KeepAwakeKeys.iconTint], .orange)
         XCTAssertEqual(prefs[KeepAwakeKeys.batteryCutoff], 10)
         XCTAssertEqual(prefs[KeepAwakeKeys.jiggleInterval], 5)
@@ -124,7 +124,7 @@ final class KeepAwakeSystemTests: XCTestCase {
         XCTAssertEqual(prefs[KeepAwakeKeys.batteryCutoff], 10)
         XCTAssertEqual(prefs[KeepAwakeKeys.powerGrace], 0)
         XCTAssertEqual(prefs[KeepAwakeKeys.jiggleInterval], 5)
-        XCTAssertEqual(prefs[KeepAwakeKeys.activeIcon], .nook)
+        XCTAssertEqual(prefs[KeepAwakeKeys.activeIcon], .owl)
         XCTAssertEqual(prefs[KeepAwakeKeys.iconTint], .orange)
         XCTAssertFalse(prefs[KeepAwakeKeys.lidClosed])
         XCTAssertEqual(prefs[KeepAwakeKeys.untilTime], 0)
@@ -195,10 +195,10 @@ final class KeepAwakeSystemTests: XCTestCase {
         XCTAssertEqual(KeepAwakeIconTint.allCases.count, 6)
         XCTAssertEqual(KeepAwakeActiveIcon.allCases.compactMap(\.symbol),
                        ["cup.and.saucer.fill", "eye.fill", "moon.fill", "lightbulb.fill"])
-        XCTAssertEqual(KeepAwakeActiveIcon.allCases.compactMap(\.glyphStyle), NookGlyph.Style.allCases)
-        let mark = KeepAwakeFeature.menuBarIcon(active: true, icon: .nook, tint: .orange)
+        XCTAssertEqual(KeepAwakeActiveIcon.allCases.compactMap(\.glyphStyle), OwlGlyph.Style.allCases)
+        let mark = KeepAwakeFeature.menuBarIcon(active: true, icon: .owl, tint: .orange)
         XCTAssertEqual(mark?.size, NSSize(width: 18, height: 18), "same size as the idle mark")
-        XCTAssertEqual(KeepAwakeFeature.menuBarIcon(active: true, icon: .nookNight, tint: .none)?.isTemplate, true)
+        XCTAssertEqual(KeepAwakeFeature.menuBarIcon(active: true, icon: .owlNight, tint: .none)?.isTemplate, true)
     }
 
     @MainActor

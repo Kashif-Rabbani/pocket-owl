@@ -35,7 +35,7 @@ final class ProcessTerminatorTests: XCTestCase {
 
     func testGuardsRefuseProtectedOwnOtherUserAndReusedPIDs() {
         let p = FakeProvider([
-            0: live(), 1: live("launchd", uid: 0, ruid: 0), ownPID: live("Nook"),
+            0: live(), 1: live("launchd", uid: 0, ruid: 0), ownPID: live("PocketOwl"),
             777: live(), 800: live(uid: 0), 801: live(ruid: 0),
             802: live(start: 1), 803: live("other"),
             804: ProcInfo(uid: 501, ruid: 501, name: "sleep", startTime: target.startTime, zombie: true),
@@ -118,7 +118,7 @@ final class ProcessTerminatorTests: XCTestCase {
         XCTAssertLessThan(info.startTime, now)
         XCTAssertGreaterThan(info.startTime, now - 86_400_000_000)   // started within the last day
         XCTAssertNil(LiveProcessInfoProvider().info(pid: -3))
-        // Real guard: the default terminator refuses Nook's own pid and launchd.
+        // Real guard: the default terminator refuses Pocket Owl's own pid and launchd.
         let t = ProcessTerminator()
         XCTAssertEqual(t.validate(ProcIdentity(pid: getpid(), name: info.name, startTime: info.startTime)), .ownProcess)
         XCTAssertEqual(t.validate(ProcIdentity(pid: 1, name: "launchd", startTime: 0)), .protectedPID)
@@ -150,7 +150,7 @@ final class ProcessSamplerTests: XCTestCase {
     }
 
     func testLiveSampleThroughProcReturnsIdentifiedRows() {
-        // Runs the real /usr/bin/top via NookCore.Proc (no shell); at least some rows are ours.
+        // Runs the real /usr/bin/top via OwlCore.Proc (no shell); at least some rows are ours.
         let rows = ProcessSampler.sample()
         XCTAssertFalse(rows.isEmpty)
         XCTAssertLessThanOrEqual(rows.count, 8)

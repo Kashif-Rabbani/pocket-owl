@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Foundation
-import NookCore
+import OwlCore
 
 /// Validation before anything goes to the Trash. Nothing in StorageKit deletes files;
 /// the only removal path is `FileManager.trashItem` after `TrashGuard` and a confirmation.

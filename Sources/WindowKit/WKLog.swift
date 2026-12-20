@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Replaces Rectangle's Logger (log viewer window). Forwards to NookCore's os.Logger.
+// Replaces Rectangle's Logger (log viewer window). Forwards to OwlCore's os.Logger.
 import Cocoa
-import NookCore
+import OwlCore
 import os
 
 enum WKLog {
-    /// Gates log lines that are costly to build. Off: there is no log viewer in Nook.
+    /// Gates log lines that are costly to build. Off: there is no log viewer in Pocket Owl.
     static var logging = false
 
     private static let logger = Log.make("window")

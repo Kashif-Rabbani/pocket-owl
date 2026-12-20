@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Keep Awake tab of the Nook settings window.
+// Keep Awake tab of the Pocket Owl settings window.
 import AppKit
-import NookCore
+import OwlCore
 import SwiftUI
 
 struct KeepAwakeSettingsView: View {
@@ -23,7 +23,7 @@ struct KeepAwakeSettingsView: View {
                         Text(minutes == 0 ? "Until turned off" : KeepAwakeSession.chipTitle(minutes: minutes)).tag(minutes)
                     }
                 }
-                Toggle("Keep Awake when Nook opens", isOn: prefs.binding(KeepAwakeKeys.startOnLaunch))
+                Toggle("Keep Awake when Pocket Owl opens", isOn: prefs.binding(KeepAwakeKeys.startOnLaunch))
                 Toggle("Allow the display to sleep", isOn: prefs.binding(KeepAwakeKeys.allowDisplaySleep))
                 Toggle("Move pointer slightly", isOn: prefs.binding(KeepAwakeKeys.jiggle))
                 Picker("Pointer interval", selection: prefs.binding(KeepAwakeKeys.jiggleInterval)) {
@@ -63,7 +63,7 @@ struct KeepAwakeSettingsView: View {
             } header: {
                 Text("Closed lid")
             } footer: {
-                Text("Fully disables sleep while Keep Awake is active, and is reverted when the session ends or Nook quits. The first use asks for the administrator password once to install a rule at \(ClamshellRule.rulePath) that allows only “pmset disablesleep 1” and “pmset disablesleep 0” for your user. Prefer using it plugged in.")
+                Text("Fully disables sleep while Keep Awake is active, and is reverted when the session ends or Pocket Owl quits. The first use asks for the administrator password once to install a rule at \(ClamshellRule.rulePath) that allows only “pmset disablesleep 1” and “pmset disablesleep 0” for your user. Prefer using it plugged in.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -75,7 +75,7 @@ struct KeepAwakeSettingsView: View {
     }
 }
 
-/// NookCore's recorder bound to the Keep Awake hotkey key.
+/// OwlCore's recorder bound to the Keep Awake hotkey key.
 private struct ShortcutField: NSViewRepresentable {
     let prefs: KeepAwakeSettings
 

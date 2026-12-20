@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
 import Carbon.HIToolbox
-import NookCore
+import OwlCore
 
 /// Clipboard settings over an injectable `Settings`. Every value is sanitized on read.
 public final class ClipboardSettings: @unchecked Sendable {

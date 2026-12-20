@@ -2,7 +2,7 @@
 import AppKit
 import ClipboardKit
 import KeepAwakeKit
-import NookCore
+import OwlCore
 import SwiftUI
 import WindowKit
 
@@ -28,7 +28,7 @@ final class SettingsWindowController: NSWindowController {
                               backing: .buffered, defer: false)
         window.contentViewController = host
         window.setContentSize(Self.size)
-        window.title = "Nook Settings"
+        window.title = "Pocket Owl Settings"
         window.isReleasedWhenClosed = false
         super.init(window: window)
     }

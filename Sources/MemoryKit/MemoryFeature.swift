@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Facade (PLAN.md section 1). Owns status item #2 ("RAM 81%") and its popover.
 import AppKit
-import NookCore
+import OwlCore
 import SwiftUI
 
 @MainActor
@@ -13,12 +13,12 @@ public final class MemoryFeature {
     private var popover: RAMPopover?
     private var timer: Timer?
     private var dismissHost: (() -> Void)?
-    private let settings: NookCore.Settings
+    private let settings: OwlCore.Settings
 
     /// "Show RAM in menu bar". Non-bool stored values fall back to on.
     nonisolated static let showMenuBarItemKey = SettingKey<Bool>.bool("memory.showMenuBarItem", default: true)
 
-    private init(settings: NookCore.Settings = .shared) {
+    private init(settings: OwlCore.Settings = .shared) {
         self.settings = settings
         model.menuBarItemVisible = settings[Self.showMenuBarItemKey]
     }
@@ -33,14 +33,14 @@ public final class MemoryFeature {
         label?.item.isVisible = visible
     }
 
-    /// Memory card for the Nook popover. `anchor` is Nook's own status button, used while item #2 is hidden.
+    /// Memory card for the Pocket Owl popover. `anchor` is Pocket Owl's own status button, used while item #2 is hidden.
     public func compactView(anchor: @escaping () -> NSView?, dismiss: @escaping () -> Void) -> AnyView {
         dismissHost = dismiss
         return AnyView(MemoryCard(model: model, details: { [weak self] in self?.showDetails(anchoredTo: anchor()) },
                                   setVisible: { [weak self] in self?.setMenuBarItemVisible($0) }))
     }
 
-    /// Opens the RAM popup on item #2 when visible, else on `fallback`. Closes the Nook popover first.
+    /// Opens the RAM popup on item #2 when visible, else on `fallback`. Closes the Pocket Owl popover first.
     public func showDetails(anchoredTo fallback: NSView?) {
         let visible = model.menuBarItemVisible
         dismissHost?()

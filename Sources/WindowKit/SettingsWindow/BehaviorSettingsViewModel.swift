@@ -1,4 +1,4 @@
-// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Nook.
+// Ported from Rectangle (MIT, (c) Ryan Hanson). Modified for Pocket Owl.
 /// BehaviorSettingsViewModel.swift
 
 import SwiftUI
@@ -257,7 +257,7 @@ final class BehaviorSettingsViewModel {
         if enabled && !TitleBarManager.systemSettingDisabled {
             let openSettings = String(localized: "Open System Settings")
             let conflictTitleText = String(localized: "Conflict with system setting")
-            let conflictDescriptionText = String(localized: "To let Nook manage the title bar double click functionality, you need to disable the corresponding macOS setting.")
+            let conflictDescriptionText = String(localized: "To let Pocket Owl manage the title bar double click functionality, you need to disable the corresponding macOS setting.")
             let closeText = String(localized: "Close")
             
             Task {

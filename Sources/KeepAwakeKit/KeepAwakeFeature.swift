@@ -2,7 +2,7 @@
 // Keep Awake facade (signatures frozen in PLAN.md section 1).
 import AppKit
 import Combine
-import NookCore
+import OwlCore
 import SwiftUI
 
 @MainActor
@@ -101,11 +101,11 @@ public final class KeepAwakeFeature: ObservableObject {
         return iconImage(icon: icon, tint: tint, pointSize: 15)
     }
 
-    /// `pointSize` is the SF Symbol size; the Nook mark is drawn on a square `pointSize * 1.2` wide.
+    /// `pointSize` is the SF Symbol size; the Pocket Owl mark is drawn on a square `pointSize * 1.2` wide.
     static func iconImage(icon: KeepAwakeActiveIcon, tint: KeepAwakeIconTint, pointSize: CGFloat) -> NSImage? {
         let description = "Keep Awake on: \(icon.title)"
         if let style = icon.glyphStyle {
-            let image = NookGlyph.image(size: (pointSize * 1.2).rounded(), style: style, tint: tint.color)
+            let image = OwlGlyph.image(size: (pointSize * 1.2).rounded(), style: style, tint: tint.color)
             image.accessibilityDescription = description
             return image
         }

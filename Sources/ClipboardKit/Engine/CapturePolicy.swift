@@ -16,7 +16,7 @@ public enum CaptureDecision: Equatable, Sendable {
     /// Concealed, transient, auto-generated or password-manager data.
     case skipSensitive
     case skipDisabledApp
-    /// Written by Nook's own Paster.
+    /// Written by Pocket Owl's own Paster.
     case skipSelfWrite
     case skipOversize
     case skipEmpty
@@ -24,7 +24,7 @@ public enum CaptureDecision: Equatable, Sendable {
 
 /// Decides whether a pasteboard change is recorded. Pure.
 public enum CapturePolicy {
-    public static let selfWriteType = "app.nook.self-write"
+    public static let selfWriteType = "io.github.kashif-rabbani.PocketOwl.self-write"
     public static let sensitiveTypes: Set<String> = [
         "org.nspasteboard.ConcealedType",
         "org.nspasteboard.TransientType",

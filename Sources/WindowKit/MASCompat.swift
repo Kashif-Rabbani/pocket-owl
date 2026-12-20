@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Stand-in for the MASShortcut framework API that the ported Rectangle code calls, so those
-// call sites compile unchanged. Backed by NookCore (Shortcut, HotKeyCenter, ShortcutRecorderView).
+// call sites compile unchanged. Backed by OwlCore (Shortcut, HotKeyCenter, ShortcutRecorderView).
 import AppKit
 import Carbon.HIToolbox
-import NookCore
+import OwlCore
 
 // MARK: - MASShortcut
 
@@ -13,12 +13,12 @@ class MASShortcut: NSObject {
     let modifierFlags: NSEvent.ModifierFlags
 
     init(keyCode: Int, modifierFlags: NSEvent.ModifierFlags) {
-        let core = NookCore.Shortcut(keyCode: keyCode, modifierFlags: modifierFlags)
+        let core = OwlCore.Shortcut(keyCode: keyCode, modifierFlags: modifierFlags)
         self.keyCode = core.keyCode
         self.modifierFlags = core.modifierFlags
     }
 
-    var core: NookCore.Shortcut { NookCore.Shortcut(keyCode: keyCode, modifierFlags: modifierFlags) }
+    var core: OwlCore.Shortcut { OwlCore.Shortcut(keyCode: keyCode, modifierFlags: modifierFlags) }
 
     /// "⌃⌥⇧⌘" subset.
     var modifierFlagsString: String { core.modifierString }
@@ -72,7 +72,7 @@ final class MASDictionaryTransformer: ValueTransformer {
 
     /// Untrusted defaults data in, nil for anything malformed.
     override func transformedValue(_ value: Any?) -> Any? {
-        guard let core = NookCore.Shortcut(dictionary: value as? [String: Any]) else { return nil }
+        guard let core = OwlCore.Shortcut(dictionary: value as? [String: Any]) else { return nil }
         return MASShortcut(keyCode: core.keyCode, modifierFlags: core.modifierFlags)
     }
 
@@ -121,7 +121,7 @@ class MASShortcutValidator: NSObject {
     func isShortcutValid(_ shortcut: MASShortcut!) -> Bool {
         guard let shortcut else { return false }
         let core = shortcut.core
-        if NookCore.Shortcut.functionKeys.contains(core.keyCode) { return true }
+        if OwlCore.Shortcut.functionKeys.contains(core.keyCode) { return true }
         let mods = core.modifierFlags
         if mods.isEmpty { return false }
         if mods.contains(.command) || mods.contains(.control) { return true }
@@ -149,7 +149,7 @@ class MASShortcutValidator: NSObject {
         return false
     }
 
-    /// Nook has no main menu with key equivalents worth guarding.
+    /// Pocket Owl has no main menu with key equivalents worth guarding.
     func isShortcut(_ shortcut: MASShortcut!, alreadyTakenIn menu: NSMenu!, explanation: AutoreleasingUnsafeMutablePointer<NSString?>!) -> Bool {
         false
     }
@@ -160,7 +160,7 @@ class MASShortcutValidator: NSObject {
     }
 }
 
-private extension NookCore.Shortcut {
+private extension OwlCore.Shortcut {
     static let functionKeys: Set<Int> = [
         kVK_F1, kVK_F2, kVK_F3, kVK_F4, kVK_F5, kVK_F6, kVK_F7, kVK_F8, kVK_F9, kVK_F10,
         kVK_F11, kVK_F12, kVK_F13, kVK_F14, kVK_F15, kVK_F16, kVK_F17, kVK_F18, kVK_F19, kVK_F20,
@@ -169,7 +169,7 @@ private extension NookCore.Shortcut {
 
 // MARK: - Recorder view
 
-/// MASShortcutView API over NookCore's recorder. Bound to a defaults key: shows its value,
+/// MASShortcutView API over OwlCore's recorder. Bound to a defaults key: shows its value,
 /// writes recorded shortcuts there, and follows outside changes. KVO key `recording` comes
 /// from ShortcutRecorderView.
 class MASShortcutView: ShortcutRecorderView {
