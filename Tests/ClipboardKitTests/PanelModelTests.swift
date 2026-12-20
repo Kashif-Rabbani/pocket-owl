@@ -173,6 +173,19 @@ final class PanelModelTests: ClipboardTestCase {
         XCTAssertEqual(model.flat.first?.text, "old", "and first in the list")
     }
 
+    func testPastingAnImageMovesItToTheTop() throws {
+        let (model, store) = try makeModel()
+        clock += 1
+        store.add(.image(pngData(width: 4, height: 4)), sourceBundleID: nil, sourceName: nil)
+        seed(store, ["newer text"])
+        model.reset(target: nil)
+        key(model, kVK_DownArrow)                 // select the image
+        XCTAssertEqual(model.selected?.kind, .image)
+        key(model, kVK_Return)
+        XCTAssertEqual(store.entries.first?.kind, .image)
+        XCTAssertEqual(model.flat.first?.kind, .image)
+    }
+
     func testActionsMenuSearchAndReturn() throws {
         let (model, store) = try makeModel()
         seed(store, ["note"])
