@@ -18,20 +18,6 @@ public enum PrivateFiles {
         return try ensurePrivate(root.appendingPathComponent(appFolderName, isDirectory: true))
     }
 
-    /// One-time move of the former app folder (the app was renamed) to `appFolderName`, only
-    /// when the old one is a real directory and the new one does not exist yet.
-    // ponytail: rename migration; delete once no install predates the rename.
-    public static func migrateLegacyFolder(named old: String, base: URL? = nil) {
-        let fm = FileManager.default
-        guard let root = try? base ?? fm.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                                             appropriateFor: nil, create: false) else { return }
-        let from = root.appendingPathComponent(old, isDirectory: true)
-        let to = root.appendingPathComponent(appFolderName, isDirectory: true)
-        guard (try? fm.attributesOfItem(atPath: from.path)[.type]) as? FileAttributeType == .typeDirectory,
-              !fm.fileExists(atPath: to.path) else { return }
-        try? fm.moveItem(at: from, to: to)
-    }
-
     /// Creates `url` as a 0700 directory, or tightens an existing one to 0700.
     /// Refuses a symlink or a non-directory at that path.
     @discardableResult

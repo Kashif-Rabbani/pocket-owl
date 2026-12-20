@@ -76,19 +76,6 @@ public final class KeychainKeyProvider: KeyProvider, @unchecked Sendable {
 
     private func readKey() throws -> Data? { try Self.read(Self.baseQuery) }
 
-    /// One-time move of the key from the app's former Keychain service (the app was renamed).
-    /// Copies it only while no current item exists, then deletes the old item. Reading the old
-    /// item may show a one-time Keychain prompt. Returns true when a key was moved.
-    // ponytail: rename migration; delete once no install predates the rename.
-    @discardableResult
-    public static func migrateLegacyKey(fromService old: String) -> Bool {
-        guard let secret = try? read(query(service: old)), secret.count == 32 else { return false }
-        do { guard try read(baseQuery) == nil else { return false } } catch { return false }
-        guard SecItemAdd(addQuery(secret: secret) as CFDictionary, nil) == errSecSuccess else { return false }
-        SecItemDelete(query(service: old) as CFDictionary)
-        return true
-    }
-
     private static func read(_ base: [String: Any]) throws -> Data? {
         var query = base
         query[kSecReturnData as String] = true

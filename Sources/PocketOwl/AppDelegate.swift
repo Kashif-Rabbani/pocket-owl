@@ -18,7 +18,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
-        LegacyMigration.run()                // before any feature reads its data
         KeepAwakeFeature.shared.start()
         statusItem = StatusItemController()  // item #1
         MemoryFeature.shared.start()         // item #2

@@ -20,28 +20,6 @@ final class PrivateFilesTests: XCTestCase {
         XCTAssertEqual(try PrivateFiles.mode(of: dir), 0o700)
     }
 
-    func testLegacyFolderMovesOnceAndNeverOverwrites() throws {
-        let fm = FileManager.default
-        let old = root.appendingPathComponent("Nook/Clipboard", isDirectory: true)
-        try fm.createDirectory(at: old, withIntermediateDirectories: true)
-        PrivateFiles.migrateLegacyFolder(named: "Nook", base: root)
-        XCTAssertTrue(fm.fileExists(atPath: root.appendingPathComponent("PocketOwl/Clipboard").path))
-        XCTAssertFalse(fm.fileExists(atPath: root.appendingPathComponent("Nook").path))
-
-        // A second old folder must not replace data that already lives under the new name.
-        try fm.createDirectory(at: root.appendingPathComponent("Nook/Other"), withIntermediateDirectories: true)
-        PrivateFiles.migrateLegacyFolder(named: "Nook", base: root)
-        XCTAssertTrue(fm.fileExists(atPath: root.appendingPathComponent("PocketOwl/Clipboard").path))
-        XCTAssertTrue(fm.fileExists(atPath: root.appendingPathComponent("Nook/Other").path))
-    }
-
-    func testLegacyFolderSymlinkIsNotMoved() throws {
-        let fm = FileManager.default
-        try fm.createSymbolicLink(at: root.appendingPathComponent("Nook"), withDestinationURL: fm.temporaryDirectory)
-        PrivateFiles.migrateLegacyFolder(named: "Nook", base: root)
-        XCTAssertFalse(fm.fileExists(atPath: root.appendingPathComponent("PocketOwl").path))
-    }
-
     func testEnsurePrivateTightensExistingDir() throws {
         let dir = root.appendingPathComponent("loose")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false,
