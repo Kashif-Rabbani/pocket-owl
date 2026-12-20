@@ -119,4 +119,15 @@ final class SettingsPaneIDTests: XCTestCase {
         XCTAssertNil(SettingsPaneID(tab: "Nope"))
         XCTAssertNil(SettingsPaneID(tab: ""))
     }
+
+    func testSettingsSearch() {
+        XCTAssertEqual(SettingsPaneID.general.searchMatch(""), "", "empty query shows every pane")
+        XCTAssertEqual(SettingsPaneID.general.searchMatch("  "), "")
+        XCTAssertEqual(SettingsPaneID.clipboard.searchMatch("clip"), "", "title match needs no caption")
+        XCTAssertEqual(SettingsPaneID.general.searchMatch("dark"), "Dark mode")
+        XCTAssertEqual(SettingsPaneID.keepAwake.searchMatch("BATTERY"), "Stop when battery is at")
+        XCTAssertNil(SettingsPaneID.about.searchMatch("battery"))
+        XCTAssertEqual(SettingsPaneID.allCases.filter { $0.searchMatch("zzzz") != nil }, [])
+        for pane in SettingsPaneID.allCases { XCTAssertFalse(pane.keywords.isEmpty) }
+    }
 }

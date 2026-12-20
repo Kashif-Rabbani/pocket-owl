@@ -56,24 +56,38 @@ final class SettingsWindowController: NSWindowController {
 
 struct SettingsRootView: View {
     @Bindable var selection: SettingsSelection
+    @State private var query = ""
+    @FocusState private var searchFocused: Bool
+
+    private var matches: [SettingsPaneID] { SettingsPaneID.allCases.filter { $0.searchMatch(query) != nil } }
 
     var body: some View {
         NavigationSplitView {
             List(selection: Binding(get: { selection.pane },
                                     set: { if let pane = $0 { selection.pane = pane } })) {
                 ForEach(Self.groups, id: \.self) { group in
-                    Section(group) {
-                        ForEach(SettingsPaneID.allCases.filter { $0.group == group }) { pane in
-                            Label(pane.title, systemImage: pane.symbol)
-                                .padding(.vertical, 3)
-                                .tag(pane)
+                    let panes = SettingsPaneID.allCases.filter { $0.group == group && $0.searchMatch(query) != nil }
+                    if !panes.isEmpty {
+                        Section(group) {
+                            ForEach(panes) { pane in
+                                row(pane, match: pane.searchMatch(query) ?? "")
+                            }
                         }
                     }
                 }
             }
+            .overlay {
+                if matches.isEmpty {
+                    Text("No settings match “\(query.trimmingCharacters(in: .whitespaces))”")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 12)
+                }
+            }
+            .safeAreaInset(edge: .top, spacing: 8) { searchField }
             .listStyle(.sidebar)
-            .safeAreaPadding(.top, 6)
-            .navigationSplitViewColumnWidth(190)
+            .navigationSplitViewColumnWidth(min: 190, ideal: 200, max: 240)
             .toolbar(removing: .sidebarToggle)
         } detail: {
             SettingsPane(title: selection.pane.title) {
@@ -83,6 +97,54 @@ struct SettingsRootView: View {
         }
         .frame(minWidth: SettingsWindowController.minSize.width, maxWidth: .infinity,
                minHeight: SettingsWindowController.minSize.height, maxHeight: .infinity)
+    }
+
+    private func row(_ pane: SettingsPaneID, match: String) -> some View {
+        Label {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(pane.title)
+                if !match.isEmpty {
+                    Text(match)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+        } icon: {
+            Image(systemName: pane.symbol)
+        }
+        .padding(.vertical, 3)
+        .tag(pane)
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Search", text: $query)
+                .textFieldStyle(.plain)
+                .frame(maxWidth: .infinity)
+                .focused($searchFocused)
+                .onSubmit { if let first = matches.first { selection.pane = first } }
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .font(.system(size: 13))
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, minHeight: 28, maxHeight: 28)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.07)))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .strokeBorder(searchFocused ? Color.accentColor.opacity(0.6) : Color.primary.opacity(0.08)))
+        .padding(.horizontal, 10)
+        .padding(.top, 6)
+        .onChange(of: query) { _, _ in
+            // Keep the detail on a visible pane while filtering.
+            if let first = matches.first, !matches.contains(selection.pane) { selection.pane = first }
+        }
     }
 
     /// Sidebar headings in pane order.
