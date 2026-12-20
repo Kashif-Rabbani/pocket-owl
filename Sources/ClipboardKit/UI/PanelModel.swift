@@ -14,10 +14,13 @@ final class PanelModel: ObservableObject {
     let store: ClipboardStore
     private var storeSink: AnyCancellable?
 
-    @Published var query = "" { didSet { if query != oldValue { selectedID = nil; cachedGroups = nil } } }
+    @Published var query = "" { didSet { if query != oldValue { selectedID = nil; marked = []; cachedGroups = nil } } }
     @Published var typeFilter: TypeFilter = .all { didSet { cachedGroups = nil } }
     private var cachedGroups: [(day: String, items: [ClipEntry])]?
     @Published var selectedID: UUID?
+    /// Multi-selection (⌘-click, ⇧-click, ⇧↑↓, ⌘A). Empty or one entry: the single selection rules.
+    @Published var marked: Set<UUID> = []
+    private var anchorID: UUID?
     @Published var overlay: Overlay = .none
     @Published var menuQuery = "" { didSet { menuIndex = 0 } }
     @Published var typeQuery = "" { didSet { menuIndex = 0 } }
@@ -49,6 +52,7 @@ final class PanelModel: ObservableObject {
         query = ""
         typeFilter = .all
         selectedID = nil
+        marked = []
         overlay = .none
         focus = .filter
         targetApp = target
@@ -75,7 +79,13 @@ final class PanelModel: ObservableObject {
 
     var targetIcon: NSImage? { targetApp?.icon }
 
-    var availableActions: [ClipAction] { ClipAction.available(for: selected) }
+    /// Marked entries in list order.
+    var markedEntries: [ClipEntry] { marked.isEmpty ? [] : flat.filter { marked.contains($0.id) } }
+    var isMulti: Bool { markedEntries.count > 1 }
+
+    var availableActions: [ClipAction] {
+        isMulti ? ClipAction.multiActions : ClipAction.available(for: selected)
+    }
 
     var menuRows: [MenuRow] {
         let q = menuQuery.trimmingCharacters(in: .whitespaces)
@@ -87,8 +97,12 @@ final class PanelModel: ObservableObject {
             }.filter { q.isEmpty || $0.title.localizedCaseInsensitiveContains(q) }
         default:
             let entry = selected
+            let many = isMulti ? markedEntries : []
             return availableActions.map { action in
-                MenuRow(id: action.rawValue, title: action.title(for: entry, appName: appName), symbol: action.symbol,
+                MenuRow(id: action.rawValue,
+                        title: many.isEmpty ? action.title(for: entry, appName: appName)
+                                            : action.title(for: many, appName: appName),
+                        symbol: action.symbol,
                         icon: (action == .paste || action == .pasteKeepOpen) ? targetIcon : nil,
                         glyphs: action.keyGlyphs, destructive: action.isDestructive, section: action.section)
             }.filter { q.isEmpty || $0.title.localizedCaseInsensitiveContains(q) }
@@ -125,11 +139,53 @@ final class PanelModel: ObservableObject {
 
     // MARK: Navigation
 
-    func moveSelection(_ delta: Int) {
+    func moveSelection(_ delta: Int, extend: Bool = false) {
         let list = flat
         guard !list.isEmpty else { return }
         let current = list.firstIndex { $0.id == selected?.id } ?? 0
-        selectedID = list[min(max(current + delta, 0), list.count - 1)].id
+        let next = list[min(max(current + delta, 0), list.count - 1)].id
+        if extend {
+            extendSelection(to: next)
+        } else {
+            marked = []
+            anchorID = next
+            selectedID = next
+        }
+    }
+
+    /// A click on a row: plain selects it alone, ⌘ adds or removes it, ⇧ selects the range from the anchor.
+    func click(_ id: UUID, modifiers: NSEvent.ModifierFlags) {
+        if modifiers.contains(.command) {
+            if marked.isEmpty, let current = selected?.id { marked = [current] }
+            if marked.contains(id) { marked.remove(id) } else { marked.insert(id) }
+            // The preview and the ⇧ anchor follow the click, or a remaining entry when the click removed one.
+            selectedID = marked.contains(id) ? id : (flat.first { marked.contains($0.id) }?.id ?? id)
+            anchorID = selectedID
+            if marked.count < 2 { marked = [] }
+        } else if modifiers.contains(.shift) {
+            extendSelection(to: id)
+        } else {
+            marked = []
+            anchorID = id
+            selectedID = id
+        }
+    }
+
+    func extendSelection(to id: UUID) {
+        let list = flat
+        let anchor = anchorID ?? selected?.id ?? id
+        guard let a = list.firstIndex(where: { $0.id == anchor }),
+              let b = list.firstIndex(where: { $0.id == id }) else { return }
+        marked = a == b ? [] : Set(list[min(a, b)...max(a, b)].map(\.id))
+        anchorID = anchor
+        selectedID = id
+    }
+
+    func selectAll() {
+        let list = flat
+        guard list.count > 1 else { return }
+        marked = Set(list.map(\.id))
+        anchorID = list.first?.id
     }
 
     func openActions() {
@@ -155,6 +211,7 @@ final class PanelModel: ObservableObject {
     func chooseType(_ option: TypeFilter) {
         typeFilter = option
         selectedID = nil
+        marked = []
         dismissOverlay()
     }
 
@@ -209,11 +266,20 @@ final class PanelModel: ObservableObject {
         case .none:
             switch keyCode {
             case kVK_Escape:
-                if query.isEmpty { close() } else { query = "" }
+                if !marked.isEmpty { marked = [] } else if query.isEmpty { close() } else { query = "" }
                 return true
             case kVK_UpArrow, kVK_DownArrow:
-                guard mods.isEmpty else { return false }
-                moveSelection(keyCode == kVK_UpArrow ? -1 : 1)
+                guard mods.isEmpty || mods == .shift else { return false }
+                moveSelection(keyCode == kVK_UpArrow ? -1 : 1, extend: mods == .shift)
+                return true
+            case kVK_ANSI_A where mods == .command && query.isEmpty:
+                selectAll()
+                return true
+            case kVK_ANSI_C where mods == .command && isMulti:
+                perform(.copy)
+                return true
+            case kVK_Delete where mods == .command && isMulti:
+                perform(.delete)
                 return true
             case kVK_ANSI_K where mods == .command:
                 openActions()
@@ -233,6 +299,10 @@ final class PanelModel: ObservableObject {
     // MARK: Actions
 
     func perform(_ action: ClipAction) {
+        if isMulti, ClipAction.multiActions.contains(action) {
+            performOnMarked(action)
+            return
+        }
         let entry = selected
         if entry == nil, ![.deleteEntries, .deleteAll].contains(action) { return }
         switch action {
@@ -286,6 +356,35 @@ final class PanelModel: ObservableObject {
                 store.deleteAll(keepPinned: true)
                 selectedID = nil
             }
+        }
+    }
+
+    /// The action on every marked entry, in list order.
+    private func performOnMarked(_ action: ClipAction) {
+        let entries = markedEntries
+        switch action {
+        case .paste, .pasteKeepOpen:
+            let keepOpen = action == .pasteKeepOpen
+            if keepOpen { dismissOverlay() } else { close() }
+            Paster.paste(entries, into: targetApp)
+        case .copy:
+            Paster.copy(entries)
+            close()
+        case .pin:
+            let pin = !entries.allSatisfy(\.pinned)
+            for entry in entries where entry.pinned != pin { store.setPinned(pin, id: entry.id) }
+            dismissOverlay()
+        case .delete:
+            dismissOverlay()
+            let pinned = entries.filter(\.pinned).count
+            let detail = (pinned > 0 ? "Includes \(pinned) pinned. " : "") + "This cannot be undone."
+            if confirm("Delete \(entries.count) entries?", detail, "Delete") {
+                store.delete(ids: Set(entries.map(\.id)))
+                marked = []
+                selectedID = nil
+            }
+        default:
+            break
         }
     }
 

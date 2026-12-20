@@ -295,3 +295,85 @@ final class PanelThumbnailTests: ClipboardTestCase {
         XCTAssertEqual(model.image(for: entry, maxPixel: 1024)?.size, NSSize(width: 400, height: 200), "never upscaled")
     }
 }
+
+// MARK: Multi-select
+
+extension PanelModelTests {
+    func testCommandAndShiftClickSelection() throws {
+        let (model, store) = try makeModel()
+        seed(store, ["a", "b", "c", "d"])                    // list order: d c b a
+        let ids = model.flat.map(\.id)
+        model.click(ids[0], modifiers: [])
+        XCTAssertFalse(model.isMulti)
+        model.click(ids[2], modifiers: .command)
+        XCTAssertEqual(model.markedEntries.map(\.text), ["d", "b"], "⌘ adds to the current selection")
+        model.click(ids[2], modifiers: .command)
+        XCTAssertFalse(model.isMulti, "removing down to one leaves a single selection")
+        XCTAssertEqual(model.selected?.text, "d")
+        model.click(ids[3], modifiers: .shift)
+        XCTAssertEqual(model.markedEntries.map(\.text), ["d", "c", "b", "a"], "⇧ selects the range from the anchor")
+        model.click(ids[1], modifiers: [])
+        XCTAssertFalse(model.isMulti, "a plain click selects one")
+        XCTAssertEqual(model.selected?.text, "c")
+    }
+
+    func testKeyboardSelectionAndEscape() throws {
+        let (model, store) = try makeModel()
+        seed(store, ["a", "b", "c"])
+        key(model, kVK_DownArrow, .shift)
+        XCTAssertEqual(model.markedEntries.map(\.text), ["c", "b"])
+        key(model, kVK_Escape)
+        XCTAssertFalse(model.isMulti)
+        XCTAssertEqual(closes, 0, "the first Escape only clears the selection")
+        XCTAssertTrue(key(model, kVK_ANSI_A, .command))
+        XCTAssertEqual(model.markedEntries.count, 3)
+        model.query = "a"
+        XCTAssertTrue(model.marked.isEmpty, "typing a filter clears the selection")
+        XCTAssertFalse(key(model, kVK_ANSI_A, .command), "⌘A selects the filter text while it has some")
+    }
+
+    func testCopyManyJoinsTextInListOrder() throws {
+        let (model, store) = try makeModel()
+        seed(store, ["one", "two", "three"])
+        model.selectAll()
+        XCTAssertEqual(model.availableActions, ClipAction.multiActions)
+        XCTAssertTrue(key(model, kVK_ANSI_C, .command))
+        XCTAssertEqual(pasteboard.string(forType: .string), "three\ntwo\none")
+        XCTAssertEqual(closes, 1)
+        XCTAssertEqual(store.entries.map(\.text), ["three", "two", "one"], "promotion keeps the order")
+    }
+
+    func testCopyManyWithImageWritesOneItemPerEntry() throws {
+        let (model, store) = try makeModel()
+        seed(store, ["note"])
+        clock += 1
+        store.add(.image(pngData(width: 4, height: 4)), sourceBundleID: nil, sourceName: nil)
+        model.selectAll()
+        model.perform(.copy)
+        XCTAssertEqual(pasteboard.pasteboardItems?.count, 2)
+        XCTAssertNotNil(pasteboard.pasteboardItems?.first?.data(forType: .png))
+        XCTAssertEqual(pasteboard.pasteboardItems?.last?.string(forType: .string), "note")
+    }
+
+    func testDeleteAndPinMany() throws {
+        let (model, store) = try makeModel()
+        seed(store, ["a", "b", "c"])
+        let ids = model.flat.map(\.id)
+        model.click(ids[0], modifiers: [])
+        model.click(ids[1], modifiers: .command)
+        model.perform(.pin)
+        XCTAssertEqual(store.entries.filter(\.pinned).count, 2)
+        XCTAssertEqual(ClipAction.pin.title(for: model.markedEntries, appName: "X"), "Unpin 2 Entries")
+        model.perform(.pin)
+        XCTAssertEqual(store.entries.filter(\.pinned).count, 0, "all pinned: the action unpins")
+
+        confirmAnswer = false
+        key(model, kVK_Delete, .command)
+        XCTAssertEqual(confirmations.last, "Delete 2 entries?")
+        XCTAssertEqual(store.entries.count, 3, "declined: nothing deleted")
+        confirmAnswer = true
+        model.perform(.delete)
+        XCTAssertEqual(store.entries.map(\.text), ["a"])
+        XCTAssertFalse(model.isMulti)
+    }
+}

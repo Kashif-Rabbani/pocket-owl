@@ -15,7 +15,11 @@ struct PanelView: View {
                 EntryList(model: model)
                     .frame(width: 285)
                 Divider()
-                PreviewPane(model: model, entry: model.selected)
+                if model.isMulti {
+                    MultiPreview(model: model)
+                } else {
+                    PreviewPane(model: model, entry: model.selected)
+                }
             }
             Divider()
             BottomBar(model: model)
@@ -88,6 +92,7 @@ struct EntryList: View {
     var body: some View {
         let groups = model.groups
         let selectedID = model.selected?.id
+        let marked = model.isMulti ? model.marked : []
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
@@ -99,13 +104,15 @@ struct EntryList: View {
                             .padding(.top, 10)
                             .padding(.bottom, 4)
                         ForEach(group.items) { entry in
-                            EntryRow(model: model, entry: entry, selected: entry.id == selectedID)
+                            EntryRow(model: model, entry: entry, selected: entry.id == selectedID,
+                                     marked: marked.contains(entry.id))
                                 .id(entry.id)
                                 .onTapGesture(count: 2) {
-                                    model.selectedID = entry.id
+                                    guard NSEvent.modifierFlags.intersection([.command, .shift]).isEmpty else { return }
+                                    model.click(entry.id, modifiers: [])
                                     model.perform(.paste)
                                 }
-                                .onTapGesture { model.selectedID = entry.id }
+                                .onTapGesture { model.click(entry.id, modifiers: NSEvent.modifierFlags) }
                         }
                     }
                     if groups.isEmpty {
@@ -129,9 +136,15 @@ struct EntryRow: View {
     let model: PanelModel
     let entry: ClipEntry
     let selected: Bool
+    var marked = false
 
     var body: some View {
         HStack(spacing: 10) {
+            if marked {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.accentColor)
+            }
             EntryIcon(model: model, entry: entry)
                 .frame(width: 22, height: 22)
             Text(entry.title.isEmpty ? " " : entry.title)
@@ -145,8 +158,10 @@ struct EntryRow: View {
         }
         .padding(.horizontal, 10)
         .frame(height: 38)
-        .background(RoundedRectangle(cornerRadius: 8).fill(selected ? Color.white.opacity(0.1) : .clear))
+        .background(RoundedRectangle(cornerRadius: 8)
+            .fill(marked ? Color.accentColor.opacity(0.28) : selected ? Color.white.opacity(0.1) : .clear))
         .contentShape(Rectangle())
+        .accessibilityAddTraits(marked || selected ? .isSelected : [])
     }
 }
 
@@ -261,6 +276,55 @@ struct PreviewPane: View {
     }
 }
 
+/// Shown instead of the preview while several entries are selected.
+struct MultiPreview: View {
+    @ObservedObject var model: PanelModel
+
+    var body: some View {
+        let entries = model.markedEntries
+        VStack(alignment: .leading, spacing: 12) {
+            Text("\(entries.count) items selected").font(.system(size: 15, weight: .semibold))
+            ScrollView {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(entries) { entry in
+                        HStack(spacing: 8) {
+                            EntryIcon(model: model, entry: entry).frame(width: 18, height: 18)
+                            Text(entry.title.isEmpty ? " " : entry.title)
+                                .font(.system(size: 12))
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Divider()
+            VStack(alignment: .leading, spacing: 6) {
+                hint("Paste all", ["↵"])
+                hint("Copy all", ["⌘", "C"])
+                hint("Pin or unpin", ["⇧", "⌘", "P"])
+                hint("Delete", ["⌘", "⌫"])
+                hint("Clear selection", ["esc"])
+            }
+            Text(entries.allSatisfy { $0.text != nil && $0.kind != .file }
+                 ? "Text is joined, one entry per line."
+                 : "Each entry goes on the clipboard as its own item.")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func hint(_ title: String, _ glyphs: [String]) -> some View {
+        HStack {
+            Text(title).font(.system(size: 12)).foregroundStyle(.secondary)
+            Spacer()
+            Keycaps(glyphs: glyphs)
+        }
+    }
+}
+
 struct InfoPane: View {
     let entry: ClipEntry
 
@@ -344,7 +408,8 @@ struct BottomBar: View {
             Spacer()
             Button { model.perform(.paste) } label: {
                 HStack(spacing: 8) {
-                    Text("Paste to \(model.appName)").fontWeight(.semibold)
+                    Text(model.isMulti ? "Paste \(model.markedEntries.count) to \(model.appName)"
+                                       : "Paste to \(model.appName)").fontWeight(.semibold)
                     Keycaps(glyphs: ["↵"])
                 }
             }

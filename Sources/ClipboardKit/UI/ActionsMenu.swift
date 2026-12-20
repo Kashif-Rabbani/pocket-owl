@@ -85,6 +85,21 @@ enum ClipAction: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Actions offered while several entries are selected.
+    static let multiActions: [ClipAction] = [.paste, .copy, .pasteKeepOpen, .pin, .delete]
+
+    func title(for entries: [ClipEntry], appName: String) -> String {
+        let n = entries.count
+        switch self {
+        case .paste: return "Paste \(n) Items to \(appName)"
+        case .copy: return "Copy \(n) Items"
+        case .pasteKeepOpen: return "Paste \(n) Items and Keep Window Open"
+        case .pin: return entries.allSatisfy(\.pinned) ? "Unpin \(n) Entries" : "Pin \(n) Entries"
+        case .delete: return "Delete \(n) Entries…"
+        default: return title(for: entries.first, appName: appName)
+        }
+    }
+
     /// Actions offered for the selection. With no selection only bulk deletion remains.
     static func available(for entry: ClipEntry?) -> [ClipAction] {
         guard let entry else { return [.deleteEntries, .deleteAll] }

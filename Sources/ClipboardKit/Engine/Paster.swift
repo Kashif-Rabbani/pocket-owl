@@ -16,10 +16,32 @@ public enum Paster {
     /// Writes the entry with the `io.github.kashif-rabbani.PocketOwl.self-write` marker so the monitor skips it.
     /// With "update history after action" on, the entry moves to the top.
     public static func copy(_ entry: ClipEntry) {
+        copy([entry])
+    }
+
+    /// Several entries at once. All text (text, links, colors): one string, one entry per line.
+    /// Otherwise one pasteboard item per entry (and per file), so apps that accept several get them all.
+    public static func copy(_ entries: [ClipEntry]) {
+        guard !entries.isEmpty else { return }
+        var items: [NSPasteboardItem]
+        if entries.count > 1, entries.allSatisfy({ $0.text != nil && $0.kind != .file }) {
+            let item = NSPasteboardItem()
+            item.setString(entries.compactMap(\.text).joined(separator: "\n"), forType: .string)
+            items = [item]
+        } else {
+            items = entries.flatMap(pasteboardItems)
+        }
+        if items.isEmpty { items = [NSPasteboardItem()] }
+        items[0].setData(Data(), forType: NSPasteboard.PasteboardType(CapturePolicy.selfWriteType))
         let pb = pasteboard
         pb.clearContents()
+        pb.writeObjects(items)
+        // Reversed, so the first entry ends up on top.
+        if settings.updateHistoryAfterAction { entries.reversed().forEach { store?.promote(id: $0.id) } }
+    }
+
+    private static func pasteboardItems(_ entry: ClipEntry) -> [NSPasteboardItem] {
         let item = NSPasteboardItem()
-        item.setData(Data(), forType: NSPasteboard.PasteboardType(CapturePolicy.selfWriteType))
         switch entry.kind {
         case .text, .color:
             item.setString(entry.text ?? "", forType: .string)
@@ -31,27 +53,18 @@ public enum Paster {
             // One item per file so Finder and other apps see every URL.
             let urls = entry.files
             if let first = urls.first { item.setString(first.absoluteString, forType: .fileURL) }
-            var items = [item]
-            for url in urls.dropFirst() {
+            item.setString(urls.map(\.path).joined(separator: "\n"), forType: .string)
+            return [item] + urls.dropFirst().map { url in
                 let extra = NSPasteboardItem()
                 extra.setString(url.absoluteString, forType: .fileURL)
-                items.append(extra)
+                return extra
             }
-            item.setString(urls.map(\.path).joined(separator: "\n"), forType: .string)
-            pb.writeObjects(items)
-            finish(entry)
-            return
         case .image:
             if let data = store?.imageData(for: entry) {
                 item.setData(data, forType: isPNG(data) ? .png : .tiff)
             }
         }
-        pb.writeObjects([item])
-        finish(entry)
-    }
-
-    private static func finish(_ entry: ClipEntry) {
-        if settings.updateHistoryAfterAction { store?.promote(id: entry.id) }
+        return [item]
     }
 
     static func isPNG(_ data: Data) -> Bool {
@@ -69,7 +82,13 @@ public enum Paster {
     /// Returns false (after copying) if the target is invalid or Accessibility is missing.
     @discardableResult
     public static func paste(_ entry: ClipEntry, into app: NSRunningApplication?) -> Bool {
-        copy(entry)
+        paste([entry], into: app)
+    }
+
+    /// `copy(_ entries:)`, then ⌘V into `app`, as for one entry.
+    @discardableResult
+    public static func paste(_ entries: [ClipEntry], into app: NSRunningApplication?) -> Bool {
+        copy(entries)
         guard isValidTarget(app), let app else { return false }
         guard Permissions.accessibilityTrusted else {
             Permissions.requestAccessibility()
