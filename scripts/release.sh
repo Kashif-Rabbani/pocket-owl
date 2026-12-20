@@ -43,7 +43,9 @@ rm -f "$LOG"
 
 NOOK_SIGN_IDENTITY="$IDENTITY" NOOK_RELEASE=1 scripts/build.sh
 scripts/verify-build.sh >/dev/null || die "verify-build failed"
-if ! codesign -dv --verbose=2 build/Nook.app 2>&1 | grep -q '^Authority=Developer ID Application'; then
+# Capture first: with pipefail, `grep -q` exiting early would SIGPIPE codesign and fail the pipeline.
+SIGNATURE="$(codesign -dv --verbose=2 build/Nook.app 2>&1)"
+if ! grep -q '^Authority=Developer ID Application' <<<"$SIGNATURE"; then
     [ "$NOTARIZE" = 0 ] || die "build/Nook.app is not signed with a Developer ID Application certificate"
     echo "warning: not a Developer ID signature; this DMG cannot be notarized" >&2
 fi
