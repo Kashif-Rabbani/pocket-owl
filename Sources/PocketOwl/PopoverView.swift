@@ -18,6 +18,7 @@ struct PopoverView: View {
 
     @ObservedObject private var awake = KeepAwakeFeature.shared
     @State private var contentHeight: CGFloat = 600
+    @AppStorage(AppearanceKeys.background.name) private var background = AppearanceKeys.background.defaultValue
 
     // Built once: the facades hand back fresh AnyViews on every call.
     private let keepAwake = KeepAwakeFeature.shared.panelView()
@@ -41,6 +42,7 @@ struct PopoverView: View {
             footer
         }
         .frame(width: 360)
+        .background(background == .solid ? Color(nsColor: .windowBackgroundColor) : .clear)
     }
 
     /// Screen height minus 24 pt, minus the fixed header and footer.
@@ -122,7 +124,7 @@ struct PopoverView: View {
         content
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
+            .owlCard()
     }
 }
 

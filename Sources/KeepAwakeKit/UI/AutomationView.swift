@@ -140,7 +140,7 @@ struct KeepAwakeAutomationView: View {
                 .controlSize(.small)
             Text("Starts while any of these apps is open, even in the background.")
                 .font(.system(size: 9.5))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
     }
 

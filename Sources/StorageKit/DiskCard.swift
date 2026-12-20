@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Derived from vorssaint-utils (GPL-3.0-or-later): usage bar and card layout
 // (UI/MenuPanel/DiskSection.swift). Rewritten for Pocket Owl, 2026.
+import OwlCore
 import SwiftUI
 
 /// Disk card (the popover section header names it): name, % bar, used / total, available, purgeable, "Analyze storage".
@@ -32,7 +33,7 @@ struct DiskCard: View {
                     }
                     .font(.system(size: 10))
                     .monospacedDigit()
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 }
             } else {
                 Text("Disk information unavailable").font(.system(size: 11)).foregroundStyle(.secondary)
@@ -44,7 +45,7 @@ struct DiskCard: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
+        .owlCard()
         .task {
             // Refresh while visible; stops when the popover closes.
             while !Task.isCancelled {

@@ -23,10 +23,7 @@ struct KeepAwakePanel: View {
                 lidRow
             }
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.primary.opacity(0.05)))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.08)))
+            .owlCard(cornerRadius: 12)
         }
     }
 
@@ -46,7 +43,7 @@ struct KeepAwakePanel: View {
             } else {
                 Text(statusText)
                     .font(.system(size: 12))
-                    .foregroundStyle(.primary.opacity(0.85))
+                    .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
             }
@@ -138,7 +135,7 @@ struct KeepAwakePanel: View {
             } else {
                 Text("Click a chip to start. Click it again to stop")
                     .font(.system(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -201,10 +198,10 @@ struct KeepAwakePanel: View {
                     Spacer(minLength: 6)
                     Text(KeepAwakeAutomationView.summary(prefs))
                         .font(.system(size: 10.5))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     Image(systemName: automationExpanded ? "chevron.down" : "chevron.right")
                         .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
                 .contentShape(Rectangle())
             }

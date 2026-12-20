@@ -12,6 +12,8 @@ struct GeneralSettingsView: View {
     @State private var launchError: String?
     @State private var axTrusted = Permissions.accessibilityTrusted
     @State private var showMemory = MemoryFeature.shared.isMenuBarItemVisible
+    @AppStorage(AppearanceKeys.theme.name) private var theme = AppearanceKeys.theme.defaultValue
+    @AppStorage(AppearanceKeys.background.name) private var background = AppearanceKeys.background.defaultValue
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     private let log = Log.make("settings")
 
@@ -24,6 +26,22 @@ struct GeneralSettingsView: View {
                 if let launchError {
                     Text(launchError).font(.caption).foregroundStyle(.red)
                 }
+            }
+            Section {
+                Picker("Theme", selection: $theme) {
+                    ForEach(AppTheme.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: theme) { _, _ in Appearance.apply() }
+                Picker("Popover background", selection: $background) {
+                    ForEach(PanelBackground.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+            } header: {
+                Text("Appearance")
+            } footer: {
+                Text("Theme applies to Pocket Owl's popover and windows. Solid keeps text readable on any wallpaper.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section {
                 Toggle("Show memory % in the menu bar", isOn: $showMemory)

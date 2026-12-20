@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Memory card for the Pocket Owl popover. Original Pocket Owl code, 2026.
+import OwlCore
 import SwiftUI
 
 struct MemoryCard: View {
@@ -41,12 +42,12 @@ struct MemoryCard: View {
                 }
                 Text(model.menuBarItemVisible ? "This is Pocket Owl's RAM item in the menu bar." : "Hidden. Open details from here.")
                     .font(.system(size: 10))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
+        .owlCard()
     }
 
     /// The menu-bar item's own two-line image, so the card reads as "that item".

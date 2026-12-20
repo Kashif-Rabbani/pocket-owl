@@ -9,6 +9,14 @@ public enum OwlGlyph {
         case solid
         /// Outlined head, eyes in the tint.
         case outline
+        /// Filled head, one eye open, the other winking.
+        case wink
+        /// Filled head, crescent-moon eyes: a night owl.
+        case night
+        /// Filled head, eyes with dark pupils.
+        case look
+        /// No head: just the eyes and beak, in the tint.
+        case eyes
     }
 
     /// Geometry on an 18 pt square, scaled to `size`.
@@ -39,34 +47,85 @@ public enum OwlGlyph {
             func circle(_ c: NSPoint, _ r: CGFloat) -> NSBezierPath {
                 NSBezierPath(ovalIn: NSRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
             }
-            func knockOut(_ path: NSBezierPath) {
+            /// Facial parts on a filled head: see-through when untinted, white when tinted.
+            func face(_ draw: () -> Void) {
                 NSGraphicsContext.current?.compositingOperation = .destinationOut
-                path.fill()
+                NSColor.black.set()
+                draw()
                 NSGraphicsContext.current?.compositingOperation = .sourceOver
-            }
-            head.lineWidth = 1.5 * s
-
-            switch style {
-            case .solid:
-                lit.set()
-                head.fill()
-                eyes.forEach { knockOut(circle($0, eyeR)) }
                 if tint != nil {
                     NSColor.white.set()
-                    eyes.forEach { circle($0, eyeR).fill() }
+                    draw()
                 }
-            case .outline:
-                base.set()
-                head.stroke()
-                lit.set()
-                eyes.forEach { circle($0, eyeR).fill() }
             }
+            head.lineWidth = 1.5 * s
             let beak = NSBezierPath()
             beak.move(to: p(8.1, 12.5))
             beak.line(to: p(9.9, 12.5))
             beak.line(to: p(9, 14.1))
             beak.close()
-            if style == .solid { knockOut(beak); if tint != nil { NSColor.white.set(); beak.fill() } } else { base.set(); beak.fill() }
+            let bothEyes = NSBezierPath()
+            eyes.forEach { bothEyes.append(circle($0, eyeR)) }
+
+            switch style {
+            case .outline:
+                base.set()
+                head.stroke()
+                beak.fill()
+                lit.set()
+                bothEyes.fill()
+            case .eyes:
+                // No head to frame them: larger eyes and beak fill the square.
+                lit.set()
+                for c in [p(4.9, 8), p(13.1, 8)] {
+                    let ring = circle(c, 3.25 * s)
+                    ring.lineWidth = 1.7 * s
+                    ring.stroke()
+                    circle(c, 1.5 * s).fill()
+                }
+                let big = NSBezierPath()
+                big.move(to: p(7.6, 12.9))
+                big.line(to: p(10.4, 12.9))
+                big.line(to: p(9, 15.6))
+                big.close()
+                big.fill()
+            case .solid, .look:
+                lit.set()
+                head.fill()
+                face { bothEyes.fill(); beak.fill() }
+                if style == .look {
+                    (tint == nil ? NSColor.black : NSColor(white: 0.12, alpha: 1)).set()
+                    eyes.forEach { circle(NSPoint(x: $0.x + 0.35 * s, y: $0.y + 0.2 * s), 1.15 * s).fill() }
+                }
+            case .wink:
+                lit.set()
+                head.fill()
+                let lid = NSBezierPath()
+                lid.move(to: NSPoint(x: eyes[1].x - 2.2 * s, y: eyes[1].y - 0.3 * s))
+                lid.curve(to: NSPoint(x: eyes[1].x + 2.2 * s, y: eyes[1].y - 0.3 * s),
+                          controlPoint1: NSPoint(x: eyes[1].x - 1.2 * s, y: eyes[1].y + 1.9 * s),
+                          controlPoint2: NSPoint(x: eyes[1].x + 1.2 * s, y: eyes[1].y + 1.9 * s))
+                lid.lineWidth = 1.7 * s
+                lid.lineCapStyle = .round
+                face { circle(eyes[0], eyeR).fill(); lid.stroke(); beak.fill() }
+            case .night:
+                lit.set()
+                head.fill()
+                // Crescents: inside each eye disc, even-odd with an offset disc.
+                let crescents = NSBezierPath()
+                for c in eyes {
+                    crescents.append(circle(c, eyeR))
+                    crescents.append(circle(NSPoint(x: c.x + 1.3 * s, y: c.y - 1.05 * s), 2.05 * s))
+                }
+                crescents.windingRule = .evenOdd
+                face {
+                    NSGraphicsContext.saveGraphicsState()
+                    bothEyes.addClip()
+                    crescents.fill()
+                    NSGraphicsContext.restoreGraphicsState()
+                    beak.fill()
+                }
+            }
             return true
         }
         image.isTemplate = tint == nil
