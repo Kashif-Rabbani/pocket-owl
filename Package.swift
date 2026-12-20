@@ -29,5 +29,6 @@ let package = Package(
         .testTarget(name: "MemoryKitTests", dependencies: ["MemoryKit", "NookCore"]),
         .testTarget(name: "StorageKitTests", dependencies: ["StorageKit", "NookCore"]),
         .testTarget(name: "ClipboardKitTests", dependencies: ["ClipboardKit", "NookCore"]),
+        .testTarget(name: "SnapshotTests", dependencies: ["Nook", "NookCore"]),
     ]
 )

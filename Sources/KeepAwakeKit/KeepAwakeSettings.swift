@@ -164,7 +164,8 @@ final class KeepAwakeSettings: ObservableObject {
         observer = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: store.defaults, queue: .main
         ) { [weak self] _ in
-            self?.objectWillChange.send()
+            // Deferred: a defaults write during a SwiftUI update would otherwise republish mid-update.
+            DispatchQueue.main.async { self?.objectWillChange.send() }
         }
     }
 

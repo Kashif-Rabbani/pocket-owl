@@ -125,18 +125,19 @@ private struct ShortcutsSection: View {
 
     private func rows(_ actions: [WindowAction]) -> some View {
         ForEach(actions, id: \.rawValue) { action in
-            LabeledContent {
-                MASShortcutViewRepresentable(defaultsKey: action.name,
-                                             validator: allowAnyShortcut ? PassthroughShortcutValidator() : MASShortcutValidator(),
-                                             recordingObserver: recordingObserver,
-                                             recordsMouseButtons: true)
-                    .frame(width: 140, height: 22)
-            } label: {
+            // Not LabeledContent: it stacks AppKit recorders under the label.
+            HStack {
                 Label {
                     Text(action.settingsDisplayName ?? action.displayName ?? action.name)
                 } icon: {
                     Image(nsImage: action.image)
                 }
+                Spacer()
+                MASShortcutViewRepresentable(defaultsKey: action.name,
+                                             validator: allowAnyShortcut ? PassthroughShortcutValidator() : MASShortcutValidator(),
+                                             recordingObserver: recordingObserver,
+                                             recordsMouseButtons: true)
+                    .frame(width: 140, height: 22)
             }
         }
     }

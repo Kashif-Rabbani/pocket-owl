@@ -30,7 +30,9 @@ struct ClipboardSettingsView: View {
                 }
             }
             Section {
-                LabeledContent("Open history") {
+                HStack { // not LabeledContent: it stacks AppKit recorders under the label
+                    Text("Open history")
+                    Spacer()
                     ShortcutField(settings: settings.settings, key: ClipboardSettings.hotkeyKey)
                         .frame(width: 140, height: 22)
                 }
@@ -54,7 +56,9 @@ struct ClipboardSettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
-                LabeledContent("Shortcut") {
+                HStack { // not LabeledContent: it stacks AppKit recorders under the label
+                    Text("Shortcut")
+                    Spacer()
                     ShortcutField(settings: settings.settings, key: ClipboardSettings.sequenceHotkeyKey)
                         .frame(width: 140, height: 22)
                 }
@@ -153,6 +157,11 @@ struct ShortcutField: NSViewRepresentable {
         let key = key
         view.onChange = { settings[key] = $0 }
         return view
+    }
+
+    /// Fixed size, so a Form row keeps the recorder beside its label instead of wrapping it onto its own line.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: ShortcutRecorderView, context: Context) -> CGSize? {
+        CGSize(width: 140, height: 22)
     }
 
     func updateNSView(_ view: ShortcutRecorderView, context: Context) {}

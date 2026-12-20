@@ -12,7 +12,9 @@ struct KeepAwakeSettingsView: View {
     var body: some View {
         Form {
             Section("General") {
-                LabeledContent("Toggle shortcut") {
+                HStack { // not LabeledContent: it stacks AppKit recorders under the label
+                    Text("Toggle shortcut")
+                    Spacer()
                     ShortcutField(prefs: prefs)
                         .frame(width: 140, height: 22)
                 }
@@ -83,6 +85,11 @@ private struct ShortcutField: NSViewRepresentable {
         view.validator = { $0.isValidGlobalShortcut }
         view.onChange = { prefs[KeepAwakeKeys.hotkey] = $0 }
         return view
+    }
+
+    /// Fixed size, so a Form row keeps the recorder beside its label instead of wrapping it onto its own line.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: ShortcutRecorderView, context: Context) -> CGSize? {
+        CGSize(width: 140, height: 22)
     }
 
     func updateNSView(_ view: ShortcutRecorderView, context: Context) {

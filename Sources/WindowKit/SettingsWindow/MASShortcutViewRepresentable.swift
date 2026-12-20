@@ -43,6 +43,11 @@ struct MASShortcutViewRepresentable: NSViewRepresentable {
         }
     }
 
+    /// Fixed size, so a Form row keeps the recorder beside its label instead of wrapping it onto its own line.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: MASShortcutView, context: Context) -> CGSize? {
+        CGSize(width: 140, height: 22)
+    }
+
     func updateNSView(_ nsView: MASShortcutView, context: Context) {
         if let validator = validator {
             nsView.shortcutValidator = validator
