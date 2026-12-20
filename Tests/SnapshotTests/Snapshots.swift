@@ -15,7 +15,7 @@ final class Snapshots: XCTestCase {
     }
 
     func render<V: View>(_ view: V, _ name: String, size: NSSize) {
-        let host = NSHostingView(rootView: view)
+        let host = NSHostingView(rootView: view.background(Color(nsColor: .windowBackgroundColor)))
         let win = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
         win.appearance = NSAppearance(named: .darkAqua)
         win.contentView = host

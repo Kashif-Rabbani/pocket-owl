@@ -1,21 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import AppKit
+import OwlCore
 import SwiftUI
 
 struct AboutSettingsView: View {
     var body: some View {
-        Form {
-            Section {
-                LabeledContent("Version", value: Self.version)
+        SettingsPage {
+            SettingsCard {
+                HStack(spacing: 14) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .frame(width: 56, height: 56)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Pocket Owl").font(.system(size: 17, weight: .semibold))
+                        Text("Version \(Self.version)").font(.system(size: 12)).foregroundStyle(.secondary)
+                        Text("Private by design: no network, no telemetry, no updates.")
+                            .font(.system(size: 11)).foregroundStyle(.secondary)
+                    }
+                }
             }
-            Section("Licenses") {
+            SettingsCard("Licenses") {
                 Text(Self.licenses)
-                    .font(.system(.caption, design: .monospaced))
+                    .font(.system(size: 11, design: .monospaced))
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .formStyle(.grouped)
     }
 
     static var version: String {

@@ -23,56 +23,38 @@ struct ClipboardSettingsView: View {
                                                                  (120, "2 Minutes"), (300, "5 Minutes"), (600, "10 Minutes")]
 
     var body: some View {
-        Form {
+        SettingsPage {
             if let startError {
-                Section {
+                SettingsCard {
                     Label(startError, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                 }
             }
-            Section {
-                HStack { // not LabeledContent: it stacks AppKit recorders under the label
-                    Text("Open history")
-                    Spacer()
-                    ShortcutField(settings: settings.settings, key: ClipboardSettings.hotkeyKey)
-                        .frame(width: 140, height: 22)
-                }
-                Toggle("Move used items to the top", isOn: $updateHistory)
+            SettingsCard("Clipboard History", footer: "Copied or pasted items move to the top of the history.") {
+                SettingsRow("Open history", symbol: "keyboard") { ShortcutField(settings: settings.settings, key: ClipboardSettings.hotkeyKey).frame(width: 140, height: 22) }
+                SettingsToggle("Move used items to the top", symbol: "arrow.up.to.line", isOn: $updateHistory)
                     .onChange(of: updateHistory) { _, v in settings.updateHistoryAfterAction = v }
-                Picker("Keep history for", selection: $retentionDays) {
+                SettingsDivider()
+                SettingsMenu("Keep history for", symbol: "clock", selection: $retentionDays) {
                     ForEach(Self.withCurrent(retentionDays, Self.retentionChoices.map { ($0.days, $0.title) }, unit: "Days"),
                             id: \.0) { Text($0.1).tag($0.0) }
                 }
                 .onChange(of: retentionDays) { _, v in settings.retentionDays = v; store?.trim() }
-                Picker("Maximum entries", selection: $maxItems) {
+                SettingsMenu("Maximum entries", symbol: "number", selection: $maxItems) {
                     ForEach(Self.withCurrent(maxItems, Self.maxItemChoices.map { ($0, "\($0)") }, unit: ""), id: \.0) {
                         Text($0.1).tag($0.0)
                     }
                 }
                 .onChange(of: maxItems) { _, v in settings.maxItems = v; store?.trim() }
-            } header: {
-                Text("Clipboard History")
-            } footer: {
-                Text("Copied or pasted items move to the top of the history.")
-                    .font(.caption).foregroundStyle(.secondary)
             }
-            Section {
-                HStack { // not LabeledContent: it stacks AppKit recorders under the label
-                    Text("Shortcut")
-                    Spacer()
-                    ShortcutField(settings: settings.settings, key: ClipboardSettings.sequenceHotkeyKey)
-                        .frame(width: 140, height: 22)
-                }
-                Picker("Sequence timeout", selection: $sequenceTimeout) {
+            SettingsCard("Paste Sequentially", footer: "Each press pastes the next older entry.") {
+                SettingsRow("Shortcut", symbol: "keyboard") { ShortcutField(settings: settings.settings, key: ClipboardSettings.sequenceHotkeyKey).frame(width: 140, height: 22) }
+                SettingsMenu("Sequence timeout", symbol: "timer", selection: $sequenceTimeout) {
                     ForEach(Self.withCurrent(sequenceTimeout, Self.timeoutChoices.map { ($0.seconds, $0.title) }, unit: "Seconds"),
                             id: \.0) { Text($0.1).tag($0.0) }
                 }
                 .onChange(of: sequenceTimeout) { _, v in settings.sequenceTimeout = TimeInterval(v) }
-            } header: {
-                Text("Paste Sequentially")
-            } footer: {
-                Text("Each press pastes the next older entry.").font(.caption).foregroundStyle(.secondary)
             }
-            Section {
+            SettingsCard("Disabled Applications", footer: "Nothing copied in these apps is recorded.") {
                 ForEach(disabledApps, id: \.self) { bundleID in
                     HStack {
                         if let icon = AppIcons.icon(bundleID: bundleID) {
@@ -88,35 +70,29 @@ struct ClipboardSettingsView: View {
                             .help("Remove")
                     }
                 }
-                Button("Add App…", action: addApp)
-            } header: {
-                Text("Disabled Applications")
-            } footer: {
-                Text("Nothing copied in these apps is recorded.").font(.caption).foregroundStyle(.secondary)
+                SettingsRow("Disabled apps", symbol: "lock.shield") {
+                    Button("Add App…", action: addApp)
+                }
             }
-            Section {
-                Button("Clear History…", role: .destructive) {
-                    guard let store else { return }
-                    if Confirm.destructive(title: "Clear clipboard history?",
-                                           detail: "Every entry, pinned ones included, is deleted. This cannot be undone.",
-                                           button: "Clear History") {
-                        if !store.deleteAll(keepPinned: false) {
-                            let alert = NSAlert()
-                            alert.messageText = "History cleared, but the encryption key was not replaced"
-                            alert.informativeText = "Old backups of the history may still open with the current key. Try Clear History again."
-                            alert.runModal()
+            SettingsCard(footer: "History stays on this Mac, encrypted with a key kept in your login Keychain. It is never synced.") {
+                SettingsRow("Clear history", symbol: "trash") {
+                    Button("Clear History…", role: .destructive) {
+                        guard let store else { return }
+                        if Confirm.destructive(title: "Clear clipboard history?",
+                                               detail: "Every entry, pinned ones included, is deleted. This cannot be undone.",
+                                               button: "Clear History") {
+                            if !store.deleteAll(keepPinned: false) {
+                                let alert = NSAlert()
+                                alert.messageText = "History cleared, but the encryption key was not replaced"
+                                alert.informativeText = "Old backups of the history may still open with the current key. Try Clear History again."
+                                alert.runModal()
+                            }
                         }
                     }
+                    .disabled(store == nil)
                 }
-                .disabled(store == nil)
-            } footer: {
-                Text("History stays on this Mac, encrypted with a key kept in your login Keychain. It is never synced.")
-                    .font(.caption).foregroundStyle(.secondary)
             }
         }
-        .formStyle(.grouped)
-        .toggleStyle(.switch)
-        .pickerStyle(.menu)
         .onAppear(perform: load)
     }
 
@@ -163,7 +139,7 @@ struct ShortcutField: NSViewRepresentable {
         return view
     }
 
-    /// Fixed size, so a Form row keeps the recorder beside its label instead of wrapping it onto its own line.
+    /// Fixed size, so a settings row keeps the recorder beside its label instead of wrapping it onto its own line.
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: ShortcutRecorderView, context: Context) -> CGSize? {
         CGSize(width: 140, height: 22)
     }

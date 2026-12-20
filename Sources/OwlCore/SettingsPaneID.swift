@@ -37,6 +37,15 @@ public enum SettingsPaneID: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Sidebar group heading.
+    public var group: String {
+        switch self {
+        case .general: "Essentials"
+        case .keepAwake, .clipboard, .windows: "Features"
+        case .about: "App"
+        }
+    }
+
     /// Maps a tab name, including the old toolbar tab titles, to its pane.
     public init?(tab: String) {
         switch tab {

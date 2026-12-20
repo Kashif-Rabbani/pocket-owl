@@ -59,24 +59,35 @@ struct SettingsRootView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(SettingsPaneID.allCases, selection: Binding(get: { selection.pane },
-                                                             set: { if let pane = $0 { selection.pane = pane } })) { pane in
-                Label(pane.title, systemImage: pane.symbol)
-                    .padding(.vertical, 3)
-                    .tag(pane)
+            List(selection: Binding(get: { selection.pane },
+                                    set: { if let pane = $0 { selection.pane = pane } })) {
+                ForEach(Self.groups, id: \.self) { group in
+                    Section(group) {
+                        ForEach(SettingsPaneID.allCases.filter { $0.group == group }) { pane in
+                            Label(pane.title, systemImage: pane.symbol)
+                                .padding(.vertical, 3)
+                                .tag(pane)
+                        }
+                    }
+                }
             }
             .listStyle(.sidebar)
             .safeAreaPadding(.top, 6)
             .navigationSplitViewColumnWidth(190)
             .toolbar(removing: .sidebarToggle)
         } detail: {
-            SettingsPane(title: selection.pane.title, subtitle: selection.pane.subtitle) {
+            SettingsPane(title: selection.pane.title) {
                 content(for: selection.pane)
             }
             .id(selection.pane)
         }
         .frame(minWidth: SettingsWindowController.minSize.width, maxWidth: .infinity,
                minHeight: SettingsWindowController.minSize.height, maxHeight: .infinity)
+    }
+
+    /// Sidebar headings in pane order.
+    private static let groups = SettingsPaneID.allCases.map(\.group).reduce(into: [String]()) {
+        if !$0.contains($1) { $0.append($1) }
     }
 
     @ViewBuilder

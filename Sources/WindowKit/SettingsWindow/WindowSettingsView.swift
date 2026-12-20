@@ -78,14 +78,14 @@ struct WindowSettingsView: View {
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        Form {
+        SettingsPage {
             if !axTrusted {
-                Section {
-                    LabeledContent {
-                        Button("Open Accessibility Settings") { Permissions.openAccessibilitySettings() }
-                    } label: {
+                SettingsCard {
+                    HStack {
                         Label("Needs Accessibility permission", systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
+                        Spacer(minLength: 12)
+                        Button("Open Accessibility Settings") { Permissions.openAccessibilitySettings() }
                     }
                 }
             }
@@ -93,8 +93,6 @@ struct WindowSettingsView: View {
             SnapSection(viewModel: snap)
             AdvancedSection(behavior: behavior, snap: snap, app: app)
         }
-        .formStyle(.grouped)
-        .toggleStyle(.switch)
         .onReceive(tick) { _ in axTrusted = Permissions.accessibilityTrusted }
     }
 }
@@ -106,26 +104,29 @@ private struct ShortcutsSection: View {
     let recordingObserver: ShortcutRecordingObserver
 
     var body: some View {
-        Section {
+        SettingsCard(WindowSettingsText.shortcutsTitle, footer: WindowSettingsText.shortcutsCaption) {
             ForEach(ShortcutGroups.inline, id: \.title) { group in
-                Text(group.title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                SubHeader(group.title)
                 rows(group.actions)
+                SettingsDivider()
             }
             DisclosureGroup(ShortcutGroups.moreTitle) {
-                ForEach(ShortcutGroups.more, id: \.title) { group in
-                    DisclosureGroup(group.title) { rows(group.actions) }
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(ShortcutGroups.more, id: \.title) { group in
+                        DisclosureGroup(group.title) {
+                            VStack(alignment: .leading, spacing: 12) { rows(group.actions) }
+                                .padding(.vertical, 6)
+                        }
+                    }
                 }
+                .padding(.top, 8)
             }
-        } header: {
-            Text(WindowSettingsText.shortcutsTitle)
-        } footer: {
-            Caption(WindowSettingsText.shortcutsCaption)
         }
     }
 
     private func rows(_ actions: [WindowAction]) -> some View {
         ForEach(actions, id: \.rawValue) { action in
-            // Not LabeledContent: it stacks AppKit recorders under the label.
+            // Not LabeledContent or SettingsRow: they stack or hide AppKit recorders.
             HStack {
                 Label {
                     Text(action.settingsDisplayName ?? action.displayName ?? action.name)
@@ -149,25 +150,24 @@ private struct SnapSection: View {
     @Bindable var viewModel: SnapAreaViewModel
 
     var body: some View {
-        Section {
-            Toggle("Snap windows by dragging", isOn: $viewModel.windowSnapping)
-            Toggle("Restore window size when unsnapped", isOn: $viewModel.unsnapRestore)
-            Toggle("Also restore windows resized with Larger or Smaller", isOn: $viewModel.unsnapRestoreFromSizeChange)
+        SettingsCard(WindowSettingsText.snapTitle, footer: WindowSettingsText.snapCaption) {
+            SettingsToggle("Snap windows by dragging", symbol: "cursorarrow", isOn: $viewModel.windowSnapping)
+            SettingsToggle("Restore window size when unsnapped", symbol: "arrow.uturn.backward", isOn: $viewModel.unsnapRestore)
+            SettingsToggle("Also restore windows resized with Larger or Smaller", indented: true,
+                           isOn: $viewModel.unsnapRestoreFromSizeChange)
                 .disabled(!viewModel.unsnapRestore)
-        } header: {
-            Text(WindowSettingsText.snapTitle)
-        } footer: {
-            Caption(WindowSettingsText.snapCaption)
         }
-        Section(viewModel.isPortraitConnected ? WindowSettingsText.gridTitle + " (landscape displays)" : WindowSettingsText.gridTitle) {
+        SettingsCard(viewModel.isPortraitConnected ? WindowSettingsText.gridTitle + " (landscape displays)" : WindowSettingsText.gridTitle) {
             SnapAreaGridView(viewModel: viewModel, orientation: .landscape)
                 .padding(.vertical, 4)
+                .frame(maxWidth: .infinity)
         }
         .disabled(!viewModel.windowSnapping)
         if viewModel.isPortraitConnected {
-            Section(WindowSettingsText.gridTitle + " (portrait displays)") {
+            SettingsCard(WindowSettingsText.gridTitle + " (portrait displays)") {
                 SnapAreaGridView(viewModel: viewModel, orientation: .portrait)
                     .padding(.vertical, 4)
+                    .frame(maxWidth: .infinity)
             }
             .disabled(!viewModel.windowSnapping)
         }
@@ -198,49 +198,57 @@ private struct AdvancedSection: View {
     }()
 
     var body: some View {
-        Section {
+        SettingsCard(footer: WindowSettingsText.advancedCaption) {
             DisclosureGroup(WindowSettingsText.advancedTitle) {
-                repeating
-                gaps
-                maximize
-                displays
-                feel
-                if behavior.stageCapable { stageManager }
-                other
-                backup
+                VStack(alignment: .leading, spacing: 12) {
+                    repeating
+                    SettingsDivider()
+                    gaps
+                    SettingsDivider()
+                    maximize
+                    SettingsDivider()
+                    displays
+                    SettingsDivider()
+                    feel
+                    if behavior.stageCapable {
+                        SettingsDivider()
+                        stageManager
+                    }
+                    SettingsDivider()
+                    other
+                    SettingsDivider()
+                    backup
+                }
+                .padding(.top, 8)
             }
-        } footer: {
-            Caption(WindowSettingsText.advancedCaption)
         }
         .animation(.easeInOut(duration: 0.2), value: behavior.subsequentExecutionMode)
     }
 
     @ViewBuilder private var repeating: some View {
         SubHeader("Repeating a shortcut")
-        Picker("When you press the same shortcut again", selection: $behavior.subsequentExecutionMode) {
+        SettingsMenu("When you press the same shortcut again", symbol: "repeat", selection: $behavior.subsequentExecutionMode) {
             ForEach(SubsequentExecutionMode.ordered, id: \.self) { Text($0.title).tag($0) }
         }
-        .pickerStyle(.menu)
         if behavior.subsequentExecutionMode.resizes {
-            LabeledContent("Cycle through") {
+            SettingsRow("Cycle through", indented: true) {
                 HStack(spacing: 10) {
                     ForEach(CycleSize.sortedSizes, id: \.self) { size in
                         Toggle(size.title, isOn: behavior.binding(for: size)).toggleStyle(.checkbox)
                     }
                 }
             }
-            Picker("Corner layouts grow", selection: $behavior.cornerCycleExpansionMode) {
+            SettingsMenu("Corner layouts grow", indented: true, selection: $behavior.cornerCycleExpansionMode) {
                 Text("Horizontally").tag(CornerCycleExpansionMode.horizontal)
                 Text("Vertically").tag(CornerCycleExpansionMode.vertical)
                 Text("Based on display orientation").tag(CornerCycleExpansionMode.displayOrientation)
             }
-            .pickerStyle(.menu)
         }
     }
 
     @ViewBuilder private var gaps: some View {
         SubHeader("Gaps")
-        LabeledContent("Gaps between windows") {
+        SettingsRow("Gaps between windows", symbol: "square.split.2x2") {
             HStack {
                 Slider(value: $behavior.gapSize, in: 0...100) { editing in
                     if !editing { behavior.commitGapSize() }
@@ -250,68 +258,69 @@ private struct AdvancedSection: View {
             }
         }
         if behavior.gapSize > 0 {
-            Toggle("Remove top gap when snapping to top edge", isOn: $behavior.skipGapTopEdge)
+            SettingsToggle("Remove top gap when snapping to top edge", indented: true, isOn: $behavior.skipGapTopEdge)
         }
     }
 
     @ViewBuilder private var maximize: some View {
         SubHeader("Maximize")
-        Toggle("Double-click window title bar to maximize/restore", isOn: $behavior.doubleClickTitleBar)
-        Toggle("Repeated maximize restores the previous size and position", isOn: $behavior.repeatedMaximizeRestoresPrevious)
-        Toggle(isOn: $behavior.greenButtonOverride) {
-            Text("Green button maximizes instead of Full Screen")
-            Text("Hold any modifier key or use the window menu for the macOS behavior.")
-        }
+        SettingsToggle("Double-click window title bar to maximize/restore", symbol: "macwindow",
+                       isOn: $behavior.doubleClickTitleBar)
+        SettingsToggle("Repeated maximize restores the previous size and position", symbol: "arrow.up.left.and.arrow.down.right",
+                       isOn: $behavior.repeatedMaximizeRestoresPrevious)
+        SettingsToggle("Green button maximizes instead of Full Screen", symbol: "circle.fill",
+                       subtitle: "Hold any modifier key or use the window menu for the macOS behavior.",
+                       isOn: $behavior.greenButtonOverride)
     }
 
     @ViewBuilder private var displays: some View {
         SubHeader("Multiple displays")
-        Toggle(isOn: $behavior.useCursorScreenDetection) {
-            Text("Move window to display where cursor is")
-            Text("Commands use the display containing the cursor instead of the window.")
-        }
-        Toggle("Move cursor along with window across displays", isOn: $behavior.moveCursorAcrossDisplays)
-        Toggle("Preserve maximize state when moving across displays", isOn: $behavior.autoMaximize)
-        Toggle(isOn: $behavior.centerAcrossDisplays) {
-            Text("Center windows when moving across displays")
-            Text("When off, window-to-screen edges are preserved where applicable.")
-        }
+        SettingsToggle("Move window to display where cursor is", symbol: "display.2",
+                       subtitle: "Commands use the display containing the cursor instead of the window.",
+                       isOn: $behavior.useCursorScreenDetection)
+        SettingsToggle("Move cursor along with window across displays", symbol: "cursorarrow.motionlines",
+                       isOn: $behavior.moveCursorAcrossDisplays)
+        SettingsToggle("Preserve maximize state when moving across displays", symbol: "arrow.up.backward.and.arrow.down.forward",
+                       isOn: $behavior.autoMaximize)
+        SettingsToggle("Center windows when moving across displays", symbol: "align.horizontal.center",
+                       subtitle: "When off, window-to-screen edges are preserved where applicable.",
+                       isOn: $behavior.centerAcrossDisplays)
         if behavior.showCombinedDisplayMode {
-            Toggle(isOn: $behavior.combinedDisplayMode) {
-                Text("Treat multiple displays as one")
-                Text("Requires System Settings > Desktop & Dock > \"Displays have separate Spaces\" to be off.")
-            }
+            SettingsToggle("Treat multiple displays as one", symbol: "rectangle.on.rectangle",
+                           subtitle: "Requires System Settings > Desktop & Dock > \"Displays have separate Spaces\" to be off.",
+                           isOn: $behavior.combinedDisplayMode)
         }
     }
 
     @ViewBuilder private var feel: some View {
         SubHeader("Snapping feel")
-        Toggle("Haptic feedback", isOn: $snap.hapticFeedback)
-        Toggle("Animate the snap preview", isOn: $snap.animateFootprint)
+        SettingsToggle("Haptic feedback", symbol: "hand.tap", isOn: $snap.hapticFeedback)
+        SettingsToggle("Animate the snap preview", symbol: "sparkles", isOn: $snap.animateFootprint)
         if !snap.reduceTransparency {
-            Toggle("Blur the snap preview", isOn: $snap.footprintBlur)
+            SettingsToggle("Blur the snap preview", symbol: "square.dashed", isOn: $snap.footprintBlur)
             if snap.footprintBlur {
                 if #available(macOS 26, *) {
-                    Toggle("Use Liquid Glass", isOn: $snap.liquidGlassForBlurFootprint)
+                    SettingsToggle("Use Liquid Glass", indented: true, isOn: $snap.liquidGlassForBlurFootprint)
                         .accessibilityIdentifier("liquidGlassForBlurFootprint")
                 }
-                Picker("Blur appearance", selection: $snap.blurAppearance) {
+                SettingsMenu("Blur appearance", indented: true, selection: $snap.blurAppearance) {
                     Text("Follow System").tag(BlurAppearance.system)
                     Text("Light").tag(BlurAppearance.light)
                     Text("Dark").tag(BlurAppearance.dark)
                 }
-                .pickerStyle(.menu)
             }
         }
-        Toggle("Snap a little before the edge", isOn: $snap.snapBeforeReachingEdges)
+        SettingsToggle("Snap a little before the edge", symbol: "arrow.right.to.line", isOn: $snap.snapBeforeReachingEdges)
         if snap.showMissionControlDragging {
-            Toggle("Prevent Mission Control from triggering while dragging", isOn: $snap.preventMissionControlDragging)
+            SettingsToggle("Prevent Mission Control from triggering while dragging", symbol: "rectangle.3.group",
+                           isOn: $snap.preventMissionControlDragging)
         }
     }
 
     @ViewBuilder private var stageManager: some View {
         SubHeader("Stage Manager")
-        LabeledContent {
+        SettingsRow("Space left for Stage Manager's app strip", symbol: "sidebar.left",
+                   subtitle: "If the space is too small, the recent apps are hidden.") {
             HStack {
                 Slider(value: $behavior.stageSize, in: 0...400) { editing in
                     if !editing { behavior.commitStageSize() }
@@ -319,37 +328,31 @@ private struct AdvancedSection: View {
                 .frame(width: 180)
                 Text("\(Int(behavior.stageSize)) px").monospacedDigit().frame(width: 45, alignment: .trailing)
             }
-        } label: {
-            Text("Space left for Stage Manager's app strip")
-            Text("If the space is too small, the recent apps are hidden.")
         }
     }
 
     @ViewBuilder private var other: some View {
         SubHeader("Other")
-        Toggle(isOn: $behavior.cyclingOverlapOffset) {
-            Text("Offset windows that land on top of each other")
-            Text("Leaves a little of the window below showing. Works best with gaps.")
-        }
-        LabeledContent {
-            EmptyView()
-        } label: {
-            Text("Left/right and top/bottom split")
-            Text("Where side and corner layouts divide the screen.")
-        }
+        SettingsToggle("Offset windows that land on top of each other", symbol: "square.on.square",
+                       subtitle: "Leaves a little of the window below showing. Works best with gaps.",
+                       isOn: $behavior.cyclingOverlapOffset)
+        SettingsRow("Left/right and top/bottom split", symbol: "rectangle.split.2x1",
+                    subtitle: "Where side and corner layouts divide the screen.")
         splitRow("Left / right split", ratio: $behavior.horizontalSplitRatio,
                  preset: Binding(get: { behavior.selectedHSplitPreset }, set: { behavior.selectHSplitPreset($0) }))
         splitRow("Top / bottom split", ratio: $behavior.verticalSplitRatio,
                  preset: Binding(get: { behavior.selectedVSplitPreset }, set: { behavior.selectVSplitPreset($0) }))
-        Toggle("Halves keep the window's other dimension", isOn: $behavior.halvesPreserveOtherAxisSize)
-        Toggle("Fill the space beside a snapped window", isOn: $behavior.fitBesideSnappedWindows)
+        SettingsToggle("Halves keep the window's other dimension", symbol: "rectangle.lefthalf.filled",
+                       isOn: $behavior.halvesPreserveOtherAxisSize)
+        SettingsToggle("Fill the space beside a snapped window", symbol: "rectangle.righthalf.inset.filled",
+                       isOn: $behavior.fitBesideSnappedWindows)
             .accessibilityIdentifier("fitBesideSnappedWindows")
-        Toggle("Show warning when windows cannot be resized small enough", isOn: $behavior.showMinimumWindowSizeWarning)
-        Toggle(isOn: $behavior.mouseButtonShortcutsUseWindowUnderCursor) {
-            Text("Mouse button shortcuts act on the window under the pointer")
-            Text("Keyboard shortcuts always act on the focused window.")
-        }
-        LabeledContent("Larger/Smaller width step") {
+        SettingsToggle("Show warning when windows cannot be resized small enough", symbol: "exclamationmark.triangle",
+                       isOn: $behavior.showMinimumWindowSizeWarning)
+        SettingsToggle("Mouse button shortcuts act on the window under the pointer", symbol: "computermouse",
+                       subtitle: "Keyboard shortcuts always act on the focused window.",
+                       isOn: $behavior.mouseButtonShortcutsUseWindowUnderCursor)
+        SettingsRow("Larger/Smaller width step", symbol: "arrow.left.and.right") {
             HStack(spacing: 4) {
                 TextField("", value: $widthStep, formatter: Self.integerFormatter)
                     .multilineTextAlignment(.trailing)
@@ -362,7 +365,7 @@ private struct AdvancedSection: View {
     }
 
     private func splitRow(_ title: String, ratio: Binding<Float>, preset: Binding<CycleSize?>) -> some View {
-        LabeledContent(title) {
+        SettingsRow(title, indented: true) {
             HStack {
                 if preset.wrappedValue == nil {
                     TextField("", value: ratio, formatter: Self.percentFormatter)
@@ -384,7 +387,8 @@ private struct AdvancedSection: View {
 
     @ViewBuilder private var backup: some View {
         SubHeader("Backup & reset")
-        Toggle("Allow any key combination", isOn: Binding(get: { app.allowAnyShortcut }, set: { app.allowAnyShortcut = $0 }))
+        SettingsToggle("Allow any key combination", symbol: "keyboard.badge.ellipsis",
+                       isOn: Binding(get: { app.allowAnyShortcut }, set: { app.allowAnyShortcut = $0 }))
         HStack {
             Button { app.importConfig() } label: { Label("Import…", systemImage: "square.and.arrow.down") }
             Button { app.exportConfig() } label: { Label("Export…", systemImage: "square.and.arrow.up") }
@@ -404,17 +408,7 @@ private struct SubHeader: View {
         Text(title)
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.secondary)
-            .padding(.top, 6)
             .accessibilityAddTraits(.isHeader)
-    }
-}
-
-private struct Caption: View {
-    let text: String
-    init(_ text: String) { self.text = text }
-
-    var body: some View {
-        Text(text).font(.caption).foregroundStyle(.secondary)
     }
 }
 
