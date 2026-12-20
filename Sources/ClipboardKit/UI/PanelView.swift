@@ -405,6 +405,16 @@ struct BottomBar: View {
                 .frame(width: 20, height: 20)
                 .background(RoundedRectangle(cornerRadius: 5).fill(Color.red))
             Text("Clipboard History").foregroundStyle(.secondary)
+            Button { model.openSettings() } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 22, height: 22)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Clipboard Settings (⌘,)")
+            .accessibilityLabel("Clipboard Settings")
             Spacer()
             Button { model.perform(.paste) } label: {
                 HStack(spacing: 8) {

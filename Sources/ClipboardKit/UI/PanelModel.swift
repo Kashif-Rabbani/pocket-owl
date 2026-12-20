@@ -32,6 +32,7 @@ final class PanelModel: ObservableObject {
 
     // Host callbacks (replaced by the panel controller; injectable in tests).
     var close: () -> Void = {}
+    var openSettings: () -> Void = {}
     var share: (_ items: [Any]) -> Void = { _ in }
     var confirm: (_ title: String, _ detail: String, _ button: String) -> Bool = { Confirm.destructive(title: $0, detail: $1, button: $2) }
     var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
@@ -283,6 +284,9 @@ final class PanelModel: ObservableObject {
                 return true
             case kVK_Delete where mods == .command && isMulti:
                 perform(.delete)
+                return true
+            case kVK_ANSI_Comma where mods == .command:
+                openSettings()
                 return true
             case kVK_ANSI_K where mods == .command:
                 openActions()

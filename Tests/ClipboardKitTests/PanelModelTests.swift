@@ -418,4 +418,12 @@ extension PanelModelTests {
         model.perform(.edit)
         XCTAssertEqual(model.overlay, .none, "edit is ignored while several are selected")
     }
+
+    func testCommandCommaOpensSettings() throws {
+        let (model, _) = try makeModel()
+        var opened = 0
+        model.openSettings = { opened += 1 }
+        XCTAssertTrue(key(model, kVK_ANSI_Comma, .command))
+        XCTAssertEqual(opened, 1)
+    }
 }

@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         KeepAwakeFeature.shared.start()
         statusItem = StatusItemController()  // item #1
         MemoryFeature.shared.start()         // item #2
+        ClipboardFeature.shared.openSettings = { SettingsWindowController.shared.show(tab: "Clipboard") }
         ClipboardFeature.shared.start()
         WindowFeature.shared.start()         // requests Accessibility itself
     }

@@ -16,6 +16,9 @@ public final class ClipboardFeature {
     private var startError: String?
     private let log = Log.make("clipboard")
 
+    /// Opens the app's Settings on the Clipboard pane. Set by the app.
+    public var openSettings: () -> Void = {}
+
     private init() {}
 
     public func start() {

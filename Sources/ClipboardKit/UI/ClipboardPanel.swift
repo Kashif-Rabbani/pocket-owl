@@ -25,6 +25,10 @@ final class ClipboardPanelController: NSObject, NSWindowDelegate {
         model = PanelModel(store: store)
         super.init()
         model.close = { [weak self] in self?.close() }
+        model.openSettings = { [weak self] in
+            self?.close()
+            ClipboardFeature.shared.openSettings()
+        }
         model.share = { [weak self] items in self?.share(items) }
         model.confirm = { [weak self] title, detail, button in
             guard let self else { return false }
