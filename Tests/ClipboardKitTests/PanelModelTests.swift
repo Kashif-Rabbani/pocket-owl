@@ -163,6 +163,16 @@ final class PanelModelTests: ClipboardTestCase {
         XCTAssertEqual(model.appName, "Active App")
     }
 
+    func testPasteMovesTheEntryToTheTop() throws {
+        let (model, store) = try makeModel()
+        seed(store, ["old", "new"])
+        model.reset(target: nil)
+        key(model, kVK_DownArrow)                 // select "old"
+        key(model, kVK_Return)
+        XCTAssertEqual(store.entries.map(\.text), ["old", "new"], "pasted entry is now first")
+        XCTAssertEqual(model.flat.first?.text, "old", "and first in the list")
+    }
+
     func testActionsMenuSearchAndReturn() throws {
         let (model, store) = try makeModel()
         seed(store, ["note"])
