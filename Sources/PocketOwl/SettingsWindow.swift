@@ -61,9 +61,14 @@ struct SettingsRootView: View {
         NavigationSplitView {
             List(SettingsPaneID.allCases, selection: Binding(get: { selection.pane },
                                                              set: { if let pane = $0 { selection.pane = pane } })) { pane in
-                Label(pane.title, systemImage: pane.symbol).tag(pane)
+                Label(pane.title, systemImage: pane.symbol)
+                    .padding(.vertical, 4)
+                    .tag(pane)
             }
-            .navigationSplitViewColumnWidth(190)
+            .listStyle(.sidebar)
+            .environment(\.sidebarRowSize, .large)
+            .safeAreaPadding(.top, 10)
+            .navigationSplitViewColumnWidth(200)
             .toolbar(removing: .sidebarToggle)
         } detail: {
             SettingsPane(title: selection.pane.title, subtitle: selection.pane.subtitle) {
