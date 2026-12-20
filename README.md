@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Kashif-Rabbani/pocket-owl/releases"><img src="https://img.shields.io/badge/release-v0.1.0-f5a623" alt="Release v0.1.0"></a>
+  <a href="https://github.com/Kashif-Rabbani/pocket-owl/releases"><img src="https://img.shields.io/badge/release-v0.2.0-f5a623" alt="Release v0.2.0"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B%20Apple%20silicon-black" alt="macOS 14 and newer, Apple silicon">
   <img src="https://img.shields.io/badge/Swift%206-zero%20dependencies-orange" alt="Swift 6, zero dependencies">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License GPL 3.0 or later"></a>
@@ -102,8 +102,8 @@ Light, dark or match the system; a solid or translucent popover; launch at login
 
 ## Install
 
-1. Download `PocketOwl-0.1.0.dmg` from the [releases page](https://github.com/Kashif-Rabbani/pocket-owl/releases).
-2. Check it if you like: `shasum -a 256 PocketOwl-0.1.0.dmg` must match the `.sha256` file next to it.
+1. Download `PocketOwl-0.2.0.dmg` from the [releases page](https://github.com/Kashif-Rabbani/pocket-owl/releases).
+2. Check it if you like: `shasum -a 256 PocketOwl-0.2.0.dmg` must match the `.sha256` file next to it.
 3. Open the disk image and drag **Pocket Owl** into Applications.
 4. Allow **Accessibility** when asked (System Settings > Privacy & Security). Window snapping and pasting into other apps need it. Nothing else does.
 
