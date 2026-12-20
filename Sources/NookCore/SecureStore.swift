@@ -39,6 +39,11 @@ public struct SecureStore: Sendable {
         try PrivateFiles.setMode(0o600, url)
     }
 
+    /// See `KeyProvider.rotate()`.
+    public func rotateKey() throws {
+        try provider.rotate()
+    }
+
     /// Reads and opens a file written by `write(_:to:)`.
     public func read(from url: URL) throws -> Data {
         try open(Data(contentsOf: url))

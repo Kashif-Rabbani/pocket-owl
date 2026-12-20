@@ -287,3 +287,106 @@ final class ClipboardStoreKeyFailureTests: ClipboardTestCase {
         XCTAssertEqual(try makeStore().entries.first?.text, "keep me")
     }
 }
+
+/// Counts rotations; each one swaps in a fresh random key.
+private final class RotatingKeyProvider: KeyProvider, @unchecked Sendable {
+    private(set) var current = SymmetricKey(size: .bits256)
+    private(set) var rotations = 0
+    func key() throws -> SymmetricKey { current }
+    func rotate() throws {
+        current = SymmetricKey(size: .bits256)
+        rotations += 1
+    }
+}
+
+@MainActor
+final class ClipboardStoreKeyLifecycleTests: ClipboardTestCase {
+    private let provider = RotatingKeyProvider()
+
+    private func makeRotatingStore() throws -> ClipboardStore {
+        try ClipboardStore(directory: storeDir, secure: SecureStore(provider: provider), settings: settings,
+                           calendar: calendar) { [unowned self] in self.clock }
+    }
+
+    private func badIndexes() throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: storeDir.path).filter { $0.hasPrefix("index.bad") }.sorted()
+    }
+
+    func testFirstRunRotatesAwayAnyPreexistingKey() throws {
+        _ = try makeRotatingStore()
+        XCTAssertEqual(provider.rotations, 1, "no history proves the Keychain item is Nook's")
+    }
+
+    func testReadableIndexKeepsKey() throws {
+        let store = try makeRotatingStore()
+        store.add(.text("keep"), sourceBundleID: nil, sourceName: nil)
+        store.flush()
+        XCTAssertEqual(try makeRotatingStore().entries.first?.text, "keep")
+        XCTAssertEqual(provider.rotations, 1)
+    }
+
+    func testWrongKeyRotates() throws {
+        try PrivateFiles.ensurePrivate(storeDir)
+        try SecureStore(provider: StaticKeyProvider()).write(Data("[]".utf8), to: storeDir.appendingPathComponent("index.bin"))
+        XCTAssertTrue(try makeRotatingStore().entries.isEmpty)
+        XCTAssertEqual(provider.rotations, 1, "a key that cannot open the history is replaced")
+    }
+
+    func testUndecodableIndexWithRightKeyDoesNotRotate() throws {
+        try PrivateFiles.ensurePrivate(storeDir)
+        try SecureStore(provider: provider).write(Data("not json".utf8), to: storeDir.appendingPathComponent("index.bin"))
+        _ = try makeRotatingStore()
+        XCTAssertEqual(provider.rotations, 0, "moved-aside index stays recoverable with the same key")
+    }
+
+    func testClearHistoryRemovesBadIndexesAndCryptoErases() throws {
+        let store = try makeRotatingStore()
+        store.add(.text("SECRET-777"), sourceBundleID: nil, sourceName: nil)
+        let pinned = try XCTUnwrap(store.add(.text("pinned"), sourceBundleID: nil, sourceName: nil))
+        store.setPinned(true, id: pinned.id)
+        store.flush()
+        let sealed = try Data(contentsOf: store.indexURL)
+        try sealed.write(to: store.badIndexURL)
+        try sealed.write(to: storeDir.appendingPathComponent("index.bad.1"))
+
+        store.deleteAll(keepPinned: false)
+
+        XCTAssertEqual(try badIndexes(), [])
+        XCTAssertTrue(store.entries.isEmpty)
+        XCTAssertEqual(provider.rotations, 2)
+        XCTAssertThrowsError(try SecureStore(provider: provider).open(sealed), "old copies no longer open")
+        XCTAssertEqual(try SecureStore(provider: provider).read(from: store.indexURL), try JSONEncoder().encode([ClipEntry]()),
+                       "empty index flushed under the new key")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: store.blobsDir.path), [])
+    }
+
+    func testDeleteAllKeepingPinnedRemovesBadIndexesWithoutRotating() throws {
+        let store = try makeRotatingStore()
+        let pinned = try XCTUnwrap(store.add(.text("pinned"), sourceBundleID: nil, sourceName: nil))
+        store.setPinned(true, id: pinned.id)
+        store.add(.text("gone"), sourceBundleID: nil, sourceName: nil)
+        store.flush()
+        try Data(contentsOf: store.indexURL).write(to: store.badIndexURL)
+
+        store.deleteAll(keepPinned: true)
+
+        XCTAssertEqual(try badIndexes(), [])
+        XCTAssertEqual(store.entries.map(\.text), ["pinned"])
+        XCTAssertEqual(provider.rotations, 1)
+        XCTAssertEqual(try makeRotatingStore().entries.map(\.text), ["pinned"], "flushed")
+    }
+
+    func testRetentionExpiresOldBadIndexesByModificationDate() throws {
+        let store = try makeRotatingStore()
+        let old = store.badIndexURL, recent = storeDir.appendingPathComponent("index.bad.1")
+        try Data("a".utf8).write(to: old)
+        try Data("b".utf8).write(to: recent)
+        let fm = FileManager.default
+        try fm.setAttributes([.modificationDate: clock.addingTimeInterval(-31 * 86_400)], ofItemAtPath: old.path)
+        try fm.setAttributes([.modificationDate: clock.addingTimeInterval(-60)], ofItemAtPath: recent.path)
+
+        store.trim()
+
+        XCTAssertEqual(try badIndexes(), ["index.bad.1"])
+    }
+}

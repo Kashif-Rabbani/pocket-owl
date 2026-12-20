@@ -157,7 +157,7 @@ struct EntryIcon: View {
     var body: some View {
         switch entry.kind {
         case .image:
-            if let image = model.image(for: entry) {
+            if let image = model.image(for: entry, maxPixel: 64) {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
                     .frame(width: 22, height: 22).clipShape(RoundedRectangle(cornerRadius: 3))
             } else {
@@ -209,7 +209,7 @@ struct PreviewPane: View {
         if let entry {
             switch entry.kind {
             case .image:
-                if let image = model.image(for: entry) {
+                if let image = model.image(for: entry, maxPixel: 1024) {
                     Image(nsImage: image).resizable().aspectRatio(contentMode: .fit)
                         .frame(maxWidth: .infinity, maxHeight: .infinity).padding(12)
                 } else {

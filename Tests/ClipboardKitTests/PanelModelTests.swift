@@ -282,3 +282,16 @@ final class PanelModelTests: ClipboardTestCase {
                        ["Source", "Content type", "Characters", "Copied"])
     }
 }
+
+@MainActor
+final class PanelThumbnailTests: ClipboardTestCase {
+    func testThumbnailIsDownsampledAndCachedPerSize() throws {
+        let store = try makeStore()
+        let entry = try XCTUnwrap(store.add(.image(pngData(width: 400, height: 200)), sourceBundleID: nil, sourceName: nil))
+        let model = PanelModel(store: store)
+        let small = try XCTUnwrap(model.image(for: entry, maxPixel: 64))
+        XCTAssertEqual(small.size, NSSize(width: 64, height: 32))
+        XCTAssertTrue(model.image(for: entry, maxPixel: 64) === small, "cached")
+        XCTAssertEqual(model.image(for: entry, maxPixel: 1024)?.size, NSSize(width: 400, height: 200), "never upscaled")
+    }
+}

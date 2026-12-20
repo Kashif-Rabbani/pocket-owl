@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import CryptoKit
 import Foundation
+import ImageIO
 
 /// What was read from the pasteboard.
 public enum CaptureContent: Sendable, Equatable {
@@ -32,6 +33,8 @@ public enum CapturePolicy {
     ]
     public static let maxTextChars = 1_000_000
     public static let maxImageBytes = 16 * 1024 * 1024
+    /// A small file can declare huge dimensions; decoding it would cost width × height × 4 bytes.
+    public static let maxImagePixels = 50_000_000
 
     public static func decide(types: Set<String>, sourceBundleID: String?, content: CaptureContent?,
                               disabledApps: Set<String>) -> CaptureDecision {
@@ -48,10 +51,25 @@ public enum CapturePolicy {
         case .files(let urls):
             if urls.isEmpty { return .skipEmpty }
         case .image(let data):
-            if data.count > maxImageBytes { return .skipOversize }
+            if data.count > maxImageBytes || isOverPixelBound(data) { return .skipOversize }
             if data.isEmpty { return .skipEmpty }
         }
         return .record
+    }
+
+    /// Header-only dimensions; nil if ImageIO cannot parse the image.
+    public static func pixelSize(of data: Data) -> (width: Int, height: Int)? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = props[kCGImagePropertyPixelWidth] as? Int, let h = props[kCGImagePropertyPixelHeight] as? Int
+        else { return nil }
+        return (w, h)
+    }
+
+    /// Unparseable data passes: nothing can decode it either.
+    static func isOverPixelBound(_ data: Data) -> Bool {
+        guard let size = pixelSize(of: data), size.width > 0, size.height > 0 else { return false }
+        return size.width > maxImagePixels / size.height
     }
 
     /// SHA-256 hex over kind + content, used for dedupe.

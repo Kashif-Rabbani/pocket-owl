@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import Combine
+import CryptoKit
 import Foundation
-import ImageIO
 import NookCore
 
 /// Clipboard history, encrypted at rest.
@@ -24,6 +24,7 @@ public final class ClipboardStore: ObservableObject {
     var blobsDir: URL { directory.appendingPathComponent("blobs", isDirectory: true) }
 
     /// `directory` is created 0700. Loads the index; a corrupt or undecryptable one is moved aside to `index.bad`.
+    /// Rotates the key when no index proves it (none yet, or the key does not open it).
     /// Throws (leaving files untouched) if the key itself is unavailable, e.g. Keychain access denied.
     public init(directory: URL, secure: SecureStore, settings: ClipboardSettings,
                 calendar: Calendar = .current, now: @escaping () -> Date = Date.init) throws {
@@ -112,7 +113,7 @@ public final class ClipboardStore: ObservableObject {
             entry.contentHash = CapturePolicy.contentHash(kind: .file, payload: Data(entry.fileURLs.joined(separator: "\n").utf8))
         case .image(let data):
             entry.kind = .image
-            let size = Self.pixelSize(of: data)
+            let size = CapturePolicy.pixelSize(of: data)
             entry.pixelWidth = size?.width
             entry.pixelHeight = size?.height
             entry.byteCount = data.count
@@ -175,13 +176,26 @@ public final class ClipboardStore: ObservableObject {
         scheduleSave()
     }
 
+    /// Also removes moved-aside indexes and orphan blobs. Without pinned entries left, the key is rotated
+    /// so any copy missed here (a backup, a leftover file) can no longer be opened.
     public func deleteAll(keepPinned: Bool) {
         delete(ids: Set(entries.filter { !(keepPinned && $0.pinned) }.map(\.id)))
+        removeBadIndexes(olderThan: nil)
+        removeOrphanBlobs()
+        if entries.isEmpty {
+            do {
+                try secure.rotateKey()
+            } catch {
+                log.error("key rotation failed: \(String(describing: error), privacy: .private)")
+            }
+        }
+        flush()
     }
 
     /// Drops unpinned entries older than the retention window, then the oldest unpinned beyond `maxItems`.
     public func trim() {
         let cutoff = now().addingTimeInterval(-Double(settings.retentionDays) * 86_400)
+        removeBadIndexes(olderThan: cutoff)
         var drop = Set(entries.filter { !$0.pinned && $0.copiedAt < cutoff }.map(\.id))
         var kept = entries.count - drop.count
         for entry in entries.reversed() where kept > settings.maxItems && !entry.pinned && !drop.contains(entry.id) {
@@ -224,10 +238,15 @@ public final class ClipboardStore: ObservableObject {
                 log.error("index unreadable, moved aside: \(String(describing: error), privacy: .private)")
                 try? fm.moveItem(at: indexURL, to: freeBadIndexURL())
                 entries = []
+                // Wrong key: this Keychain item did not seal the history, so nothing shows it is Nook's.
+                if error is CryptoKitError { try secure.rotateKey() }
                 // The blobs may belong to the moved-aside index: keep them this session.
                 trim()
                 return
             }
+        } else {
+            // No history to prove the Keychain item was made by Nook (it may be planted): start fresh.
+            try secure.rotateKey()
         }
         removeOrphanBlobs()
         trim()
@@ -244,6 +263,19 @@ public final class ClipboardStore: ObservableObject {
         return url
     }
 
+    /// Moved-aside indexes are history too: they follow Clear History (`nil`) and retention (by mtime).
+    private func removeBadIndexes(olderThan cutoff: Date?) {
+        let fm = FileManager.default
+        let names = (try? fm.contentsOfDirectory(atPath: directory.path)) ?? []
+        for name in names where name == "index.bad" || name.hasPrefix("index.bad.") {
+            let url = directory.appendingPathComponent(name)
+            guard let attrs = try? fm.attributesOfItem(atPath: url.path), attrs[.type] as? FileAttributeType == .typeRegular
+            else { continue }
+            if let cutoff, let modified = attrs[.modificationDate] as? Date, modified >= cutoff { continue }
+            try? fm.removeItem(at: url)
+        }
+    }
+
     private func blobURL(_ id: UUID) -> URL { blobsDir.appendingPathComponent("\(id.uuidString).bin") }
 
     private func removeBlobs(of gone: [ClipEntry]) {
@@ -258,13 +290,5 @@ public final class ClipboardStore: ObservableObject {
         for name in names where !live.contains(name) {
             try? FileManager.default.removeItem(at: blobsDir.appendingPathComponent(name))
         }
-    }
-
-    nonisolated static func pixelSize(of data: Data) -> (width: Int, height: Int)? {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let w = props[kCGImagePropertyPixelWidth] as? Int, let h = props[kCGImagePropertyPixelHeight] as? Int
-        else { return nil }
-        return (w, h)
     }
 }

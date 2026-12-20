@@ -114,7 +114,8 @@ public final class ClipboardMonitor {
         if let s = pb.string(forType: .string) { return .text(s) }
         if let png = pb.data(forType: .png) { return .image(png) }
         if let tiff = pb.data(forType: .tiff) {
-            guard tiff.count <= CapturePolicy.maxImageBytes * 4 else { return .image(tiff) } // policy rejects
+            // Policy rejects both before anything decodes the pixels.
+            guard tiff.count <= CapturePolicy.maxImageBytes * 4, !CapturePolicy.isOverPixelBound(tiff) else { return .image(tiff) }
             // ponytail: TIFF->PNG on the main thread; move off-main if large screenshots stall the UI.
             let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
             return .image(png ?? tiff)

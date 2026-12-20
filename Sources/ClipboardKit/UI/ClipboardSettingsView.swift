@@ -101,7 +101,6 @@ struct ClipboardSettingsView: View {
                                            detail: "Every entry, pinned ones included, is deleted. This cannot be undone.",
                                            button: "Clear History") {
                         store.deleteAll(keepPinned: false)
-                        store.flush()
                     }
                 }
                 .disabled(store == nil)

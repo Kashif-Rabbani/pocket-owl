@@ -6,6 +6,12 @@ import Security
 /// Supplies the symmetric key for `SecureStore`.
 public protocol KeyProvider: Sendable {
     func key() throws -> SymmetricKey
+    /// Replaces the key with a fresh random one. Everything sealed under the old key becomes unreadable.
+    func rotate() throws
+}
+
+extension KeyProvider {
+    public func rotate() throws {}
 }
 
 /// Fixed key, for tests.
@@ -27,6 +33,8 @@ public enum KeychainKeyError: Error, Equatable {
 
 /// The only Keychain user. 32 random bytes stored as a generic password in the login
 /// Keychain, this device only, never synchronized. Created on first use, then cached.
+/// An item Nook finds is not proof Nook made it: callers `rotate()` whenever no existing
+/// data proves the key (see `ClipboardStore.load`), and `createKey` never adopts a duplicate.
 public final class KeychainKeyProvider: KeyProvider, @unchecked Sendable {
     public static let service = "app.nook.Nook.clipboard"
     public static let account = "history-key"
@@ -77,6 +85,20 @@ public final class KeychainKeyProvider: KeyProvider, @unchecked Sendable {
         }
     }
 
+    /// Deletes any item under this service/account, whoever made it, then creates a fresh key.
+    public func rotate() throws {
+        lock.lock()
+        defer { lock.unlock() }
+        cached = nil
+        // Legacy keychains may delete one match per call. Leftovers make createKey fail, never adopt.
+        for _ in 0..<8 {
+            let status = SecItemDelete(Self.baseQuery as CFDictionary)
+            if status == errSecItemNotFound { break }
+            guard status == errSecSuccess else { throw KeychainKeyError.keychain(status) }
+        }
+        cached = SymmetricKey(data: try createKey())
+    }
+
     private func createKey() throws -> Data {
         var bytes = [UInt8](repeating: 0, count: 32)
         guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else {
@@ -86,9 +108,7 @@ public final class KeychainKeyProvider: KeyProvider, @unchecked Sendable {
         let status = SecItemAdd(Self.addQuery(secret: secret) as CFDictionary, nil)
         switch status {
         case errSecSuccess: return secret
-        case errSecDuplicateItem:
-            guard let existing = try readKey() else { throw KeychainKeyError.keychain(status) }
-            return existing
+        // An item appeared after our read missed it: not ours, never adopt it.
         default: throw KeychainKeyError.keychain(status)
         }
     }

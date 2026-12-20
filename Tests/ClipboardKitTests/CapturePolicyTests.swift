@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import Foundation
 import XCTest
 @testable import ClipboardKit
 
@@ -53,5 +54,49 @@ final class CapturePolicyTests: XCTestCase {
         XCTAssertEqual(a, CapturePolicy.contentHash(kind: .text, payload: Data("x".utf8)))
         XCTAssertNotEqual(a, CapturePolicy.contentHash(kind: .link, payload: Data("x".utf8)))
         XCTAssertNotEqual(a, CapturePolicy.contentHash(kind: .text, payload: Data("y".utf8)))
+    }
+}
+
+/// Blank 1-bit grayscale PNG: a small file (deflate of zeros) that decodes to `width` × `height` pixels.
+func blankPNG(width: UInt32, height: UInt32) throws -> Data {
+    func crc32(_ bytes: Data) -> UInt32 {
+        var c: UInt32 = 0xFFFF_FFFF
+        for b in bytes {
+            c ^= UInt32(b)
+            for _ in 0..<8 { c = (c >> 1) ^ (0xEDB8_8320 & (0 &- (c & 1))) }
+        }
+        return ~c
+    }
+    func be(_ v: UInt32) -> Data { Data([UInt8(v >> 24), UInt8(v >> 16 & 0xFF), UInt8(v >> 8 & 0xFF), UInt8(v & 0xFF)]) }
+    func chunk(_ type: String, _ body: Data) -> Data {
+        let typed = Data(type.utf8) + body
+        return be(UInt32(body.count)) + typed + be(crc32(typed))
+    }
+    let raw = Int(height) * (1 + (Int(width) + 7) / 8) // filter byte + packed row, all zero
+    let deflated = try (Data(count: raw) as NSData).compressed(using: .zlib) as Data // raw DEFLATE
+    let adler = UInt32(raw % 65_521) << 16 | 1 // Adler-32 of all-zero bytes
+    let zlib = Data([0x78, 0x9C]) + deflated + be(adler)
+    let ihdr = be(width) + be(height) + Data([1, 0, 0, 0, 0])
+    return Data([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) + chunk("IHDR", ihdr) + chunk("IDAT", zlib)
+        + chunk("IEND", Data())
+}
+
+final class CapturePolicyPixelBoundTests: XCTestCase {
+    private func decide(_ data: Data) -> CaptureDecision {
+        CapturePolicy.decide(types: ["public.png"], sourceBundleID: nil, content: .image(data), disabledApps: [])
+    }
+
+    func testTinyFileWithHugeDimensionsIsOversize() throws {
+        let bomb = try blankPNG(width: 20_000, height: 20_000) // 400 MP, 1.6 GB as RGBA
+        XCTAssertLessThan(bomb.count, 100_000)
+        let size = try XCTUnwrap(CapturePolicy.pixelSize(of: bomb))
+        XCTAssertEqual(size.width, 20_000)
+        XCTAssertEqual(decide(bomb), .skipOversize)
+        XCTAssertEqual(decide(try blankPNG(width: 10_000, height: 5_001)), .skipOversize, "just over 50 MP")
+    }
+
+    func testImagesWithinBoundRecord() throws {
+        XCTAssertEqual(decide(try blankPNG(width: 10_000, height: 5_000)), .record, "exactly 50 MP")
+        XCTAssertEqual(decide(try blankPNG(width: 6016, height: 3384)), .record, "6K display screenshot")
     }
 }

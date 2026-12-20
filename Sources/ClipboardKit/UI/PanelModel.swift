@@ -2,6 +2,7 @@
 import AppKit
 import Carbon.HIToolbox
 import Combine
+import ImageIO
 import NookCore
 
 /// State and keyboard routing for the clipboard panel. The panel controller supplies the host callbacks.
@@ -33,7 +34,7 @@ final class PanelModel: ObservableObject {
     var openURL: (URL) -> Void = { NSWorkspace.shared.open($0) }
     var now: () -> Date = Date.init
 
-    private let images = NSCache<NSUUID, NSImage>()
+    private let images = NSCache<NSString, NSImage>()
 
     init(store: ClipboardStore) {
         self.store = store
@@ -99,13 +100,27 @@ final class PanelModel: ObservableObject {
         return TypeFilter.allCases.filter { q.isEmpty || $0.title.localizedCaseInsensitiveContains(q) }
     }
 
-    func image(for entry: ClipEntry) -> NSImage? {
+    /// Downsampled for display: never holds a full-size decode. 64 px for row icons, 1024 for the preview.
+    func image(for entry: ClipEntry, maxPixel: Int) -> NSImage? {
         guard entry.kind == .image else { return nil }
-        if let cached = images.object(forKey: entry.id as NSUUID) { return cached }
-        // ponytail: decrypts on the main thread; move off-main if large images make scrolling stutter.
-        guard let data = store.imageData(for: entry), let image = NSImage(data: data) else { return nil }
-        images.setObject(image, forKey: entry.id as NSUUID)
+        let key = "\(entry.id.uuidString)-\(maxPixel)" as NSString
+        if let cached = images.object(forKey: key) { return cached }
+        // ponytail: decrypts and downsamples on the main thread; capture caps pixels at CapturePolicy.maxImagePixels.
+        guard let data = store.imageData(for: entry), let image = Self.thumbnail(data, maxPixel: maxPixel) else { return nil }
+        images.setObject(image, forKey: key)
         return image
+    }
+
+    static func thumbnail(_ data: Data, maxPixel: Int) -> NSImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+        ]
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return NSImage(cgImage: cg, size: .zero)
     }
 
     // MARK: Navigation
@@ -299,7 +314,7 @@ final class PanelModel: ObservableObject {
         case .text, .color: return [entry.text ?? ""]
         case .link: return KindDetector.browserURL(for: entry).map { [$0] } ?? [entry.text ?? ""]
         case .file: return entry.files
-        case .image: return image(for: entry).map { [$0] } ?? []
+        case .image: return store.imageData(for: entry).flatMap { NSImage(data: $0) }.map { [$0] } ?? []
         }
     }
 }
