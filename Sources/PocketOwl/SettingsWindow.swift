@@ -30,7 +30,12 @@ final class SettingsWindowController: NSWindowController {
                               backing: .buffered, defer: false)
         window.contentViewController = host
         window.setContentSize(Self.size)
-        window.title = "Pocket Owl Settings"
+        window.title = "Pocket Owl Settings"   // Window menu and VoiceOver; not drawn
+        // One surface like System Settings: the sidebar and the pane both run under the traffic lights,
+        // instead of a title strip with a hairline over the pane only.
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
         window.contentMinSize = Self.minSize
         placed = window.setFrameUsingName("PocketOwlSettings")
