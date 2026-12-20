@@ -47,6 +47,7 @@ final class StatusItemController: NSObject {
         } else if let button = item.button {
             let front = NSWorkspace.shared.frontmostApplication
             targetPID = front?.processIdentifier == ProcessInfo.processInfo.processIdentifier ? nil : front?.processIdentifier
+            popover.appearance = Appearance.current()
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             popover.contentViewController?.view.window?.makeKey()
         }

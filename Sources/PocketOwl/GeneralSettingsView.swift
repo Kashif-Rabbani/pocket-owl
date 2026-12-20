@@ -14,6 +14,7 @@ struct GeneralSettingsView: View {
     @State private var showMemory = MemoryFeature.shared.isMenuBarItemVisible
     @AppStorage(AppearanceKeys.theme.name) private var theme = AppearanceKeys.theme.defaultValue
     @AppStorage(AppearanceKeys.background.name) private var background = AppearanceKeys.background.defaultValue
+    @AppStorage(AppearanceKeys.showInDock.name) private var showInDock = AppearanceKeys.showInDock.defaultValue
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     private let log = Log.make("settings")
 
@@ -32,15 +33,20 @@ struct GeneralSettingsView: View {
                     ForEach(AppTheme.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: theme) { _, _ in Appearance.apply() }
+                .onChange(of: theme) { _, _ in SettingsWindowController.shared.applyTheme() }
                 Picker("Popover background", selection: $background) {
                     ForEach(PanelBackground.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                Toggle("Show Pocket Owl in the Dock", isOn: $showInDock)
+                    .onChange(of: showInDock) { _, _ in
+                        Appearance.applyDockPolicy()
+                        SettingsWindowController.shared.show()  // leaving the Dock deactivates the app
+                    }
             } header: {
                 Text("Appearance")
             } footer: {
-                Text("Theme applies to Pocket Owl's popover and windows. Solid keeps text readable on any wallpaper.")
+                Text("Theme applies to the popover and this window. Solid keeps text readable on any wallpaper. In the Dock, Pocket Owl also gets an app menu.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {

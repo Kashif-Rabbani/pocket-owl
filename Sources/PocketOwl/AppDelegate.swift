@@ -19,12 +19,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         LegacyMigration.run()                // before any feature reads its data
-        Appearance.apply()
         KeepAwakeFeature.shared.start()
         statusItem = StatusItemController()  // item #1
         MemoryFeature.shared.start()         // item #2
         ClipboardFeature.shared.start()
         WindowFeature.shared.start()         // requests Accessibility itself
+    }
+
+    /// Dock icon clicked (only shown when "Show in Dock" is on): open Settings.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { SettingsWindowController.shared.show() }
+        return true
     }
 
     func applicationWillTerminate(_ notification: Notification) {

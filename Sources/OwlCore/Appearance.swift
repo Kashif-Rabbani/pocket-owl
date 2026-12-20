@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 
-/// Light or dark for Pocket Owl's own windows (popover, settings, clipboard panel).
+/// Light or dark for Pocket Owl's popover and Settings window.
 public enum AppTheme: String, CaseIterable, Sendable {
     case system, light, dark
 
@@ -41,13 +41,21 @@ public enum PanelBackground: String, CaseIterable, Sendable {
 public enum AppearanceKeys {
     public static let theme = SettingKey<AppTheme>.enumeration("appearance.theme", default: .system)
     public static let background = SettingKey<PanelBackground>.enumeration("appearance.background", default: .solid)
+    /// Off: a menu-bar-only app (no Dock icon, no app menu).
+    public static let showInDock = SettingKey<Bool>.bool("appearance.showInDock", default: false)
 }
 
 @MainActor
 public enum Appearance {
-    /// Applies the stored theme to every Pocket Owl window. Call at launch and after a change.
-    public static func apply(_ store: Settings = .shared) {
-        NSApp.appearance = store[AppearanceKeys.theme].appearance
+    /// The stored theme, for the popover and Settings window only. Never set on NSApp: the
+    /// menu-bar icons must follow the menu bar, not the theme.
+    public static func current(_ store: Settings = .shared) -> NSAppearance? {
+        store[AppearanceKeys.theme].appearance
+    }
+
+    /// Dock icon and app menu on or off, from the stored setting.
+    public static func applyDockPolicy(_ store: Settings = .shared) {
+        NSApp.setActivationPolicy(store[AppearanceKeys.showInDock] ? .regular : .accessory)
     }
 }
 
