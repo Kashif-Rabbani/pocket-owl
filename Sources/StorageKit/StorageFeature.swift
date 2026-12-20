@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Stub facade created by T0. Signatures are frozen (PLAN.md section 1); T4 fills the bodies.
 import AppKit
 import NookCore
 import SwiftUI
@@ -8,8 +7,18 @@ import SwiftUI
 public final class StorageFeature {
     public static let shared = StorageFeature()
 
+    private var analyzer: AnalyzerWindowController?
+
     private init() {}
 
     /// Card + "Analyze storage" (opens its own window).
-    public func diskCardView() -> AnyView { AnyView(EmptyView()) }
+    public func diskCardView() -> AnyView {
+        AnyView(DiskCard { [weak self] in self?.openAnalyzer() })
+    }
+
+    func openAnalyzer() {
+        let controller = analyzer ?? AnalyzerWindowController()
+        analyzer = controller
+        controller.show()
+    }
 }
