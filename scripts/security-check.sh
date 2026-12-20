@@ -44,7 +44,7 @@ ALLOW_POST="Sources/ClipboardKit/Engine/Paster.swift Sources/KeepAwakeKit/KeepAw
 # Rectangle calls it from Utilities/AXExtension.swift; PLAN also names General/AccessibilityElement.swift.
 ALLOW_AX_PRIVATE="Sources/CAXPrivate/ Sources/WindowKit/Utilities/AXExtension.swift Sources/WindowKit/General/AccessibilityElement.swift"
 # KindDetector link fixtures need literal URLs. Tests are never shipped; verify-build checks the binary.
-ALLOW_URL="Tests/ClipboardKitTests/"
+ALLOW_URL="Tests/ClipboardKitTests/ Tests/SnapshotTests/ReadmeShots.swift"
 NO_PUBLIC_LOGS="Sources/ClipboardKit/ Sources/StorageKit/ Sources/MemoryKit/"
 
 # ---------------------------------------------------------------- self-test
