@@ -28,10 +28,16 @@ open class ShortcutRecorderView: NSView {
             guard isRecording != oldValue else { return }
             updateMonitor()
             // ponytail: one Bool per recorder, no count across recorders; only one records at a time in practice.
-            NotificationCenter.default.post(name: HotKeyCenter.recordingNotification, object: isRecording)
+            if postsRecordingNotification {
+                NotificationCenter.default.post(name: HotKeyCenter.recordingNotification, object: isRecording)
+            }
             needsDisplay = true
         }
     }
+
+    /// Posts `HotKeyCenter.recordingNotification` on recording changes. Off for recorders whose
+    /// owner posts it already (WindowKit's ShortcutRecordingObserver counts its views).
+    open var postsRecordingNotification: Bool { true }
 
     private var keyMonitor: Any?
 

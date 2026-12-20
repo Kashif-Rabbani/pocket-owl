@@ -173,6 +173,8 @@ private extension NookCore.Shortcut {
 /// writes recorded shortcuts there, and follows outside changes. KVO key `recording` comes
 /// from ShortcutRecorderView.
 class MASShortcutView: ShortcutRecorderView {
+    /// ShortcutRecordingObserver posts the recording notification for these views.
+    override var postsRecordingNotification: Bool { false }
     private var storedValue: MASShortcut?
     private var defaultsObserver: NSObjectProtocol?
     var userDefaults: UserDefaults = .standard
