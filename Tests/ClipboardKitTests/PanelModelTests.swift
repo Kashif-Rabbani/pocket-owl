@@ -399,4 +399,23 @@ extension PanelModelTests {
         XCTAssertEqual(store.entries.map(\.text), ["a"])
         XCTAssertFalse(model.isMulti)
     }
+
+    func testStaleAnchorAndSingleActionsInMulti() throws {
+        let (model, store) = try makeModel()
+        seed(store, ["a", "b", "c", "d"])                    // d c b a
+        let ids = model.flat.map(\.id)
+        model.click(ids[3], modifiers: [])                    // anchor on "a"
+        model.reset(target: nil)
+        model.click(ids[1], modifiers: .shift)
+        XCTAssertEqual(model.markedEntries.map(\.text), ["d", "c"], "range starts at the top row after reopening")
+
+        model.click(ids[0], modifiers: [])
+        model.query = "c"
+        model.query = ""
+        model.click(ids[2], modifiers: .shift)
+        XCTAssertEqual(model.markedEntries.map(\.text), ["d", "c", "b"])
+
+        model.perform(.edit)
+        XCTAssertEqual(model.overlay, .none, "edit is ignored while several are selected")
+    }
 }

@@ -14,7 +14,7 @@ final class PanelModel: ObservableObject {
     let store: ClipboardStore
     private var storeSink: AnyCancellable?
 
-    @Published var query = "" { didSet { if query != oldValue { selectedID = nil; marked = []; cachedGroups = nil } } }
+    @Published var query = "" { didSet { if query != oldValue { selectedID = nil; marked = []; anchorID = nil; cachedGroups = nil } } }
     @Published var typeFilter: TypeFilter = .all { didSet { cachedGroups = nil } }
     private var cachedGroups: [(day: String, items: [ClipEntry])]?
     @Published var selectedID: UUID?
@@ -53,6 +53,7 @@ final class PanelModel: ObservableObject {
         typeFilter = .all
         selectedID = nil
         marked = []
+        anchorID = nil
         overlay = .none
         focus = .filter
         targetApp = target
@@ -173,7 +174,8 @@ final class PanelModel: ObservableObject {
 
     func extendSelection(to id: UUID) {
         let list = flat
-        let anchor = anchorID ?? selected?.id ?? id
+        // A stale anchor (filtered out, deleted) falls back to the visible selection.
+        let anchor = anchorID.flatMap { a in list.contains { $0.id == a } ? a : nil } ?? selected?.id ?? id
         guard let a = list.firstIndex(where: { $0.id == anchor }),
               let b = list.firstIndex(where: { $0.id == id }) else { return }
         marked = a == b ? [] : Set(list[min(a, b)...max(a, b)].map(\.id))
@@ -212,6 +214,7 @@ final class PanelModel: ObservableObject {
         typeFilter = option
         selectedID = nil
         marked = []
+        anchorID = nil
         dismissOverlay()
     }
 
@@ -299,9 +302,10 @@ final class PanelModel: ObservableObject {
     // MARK: Actions
 
     func perform(_ action: ClipAction) {
-        if isMulti, ClipAction.multiActions.contains(action) {
-            performOnMarked(action)
-            return
+        if isMulti {
+            // Single-entry actions (edit, share, open) are not offered while several are selected.
+            if ClipAction.multiActions.contains(action) { performOnMarked(action); return }
+            guard [.deleteEntries, .deleteAll].contains(action) else { return }
         }
         let entry = selected
         if entry == nil, ![.deleteEntries, .deleteAll].contains(action) { return }
