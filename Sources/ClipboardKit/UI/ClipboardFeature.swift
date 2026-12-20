@@ -1,18 +1,77 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Stub facade created by T0. Signatures are frozen (PLAN.md section 1); T6 fills the bodies.
 import AppKit
 import NookCore
 import SwiftUI
 
+/// F6 facade: owns the store, monitor, panel and hotkeys.
 @MainActor
 public final class ClipboardFeature {
     public static let shared = ClipboardFeature()
 
+    private let settings = ClipboardSettings()
+    private(set) var store: ClipboardStore?
+    private var monitor: ClipboardMonitor?
+    private var panel: ClipboardPanelController?
+    private var sequence: PasteSequence?
+    private var startError: String?
+    private let log = Log.make("clipboard")
+
     private init() {}
 
-    public func start() {}
+    public func start() {
+        guard store == nil else { return }
+        settings.seedHotkeyDefaults()
+        let store: ClipboardStore
+        do {
+            let dir = try PrivateFiles.appSupportDir().appendingPathComponent("Clipboard", isDirectory: true)
+            store = try ClipboardStore(directory: dir, secure: SecureStore(provider: KeychainKeyProvider()), settings: settings)
+        } catch {
+            // No plaintext fallback: without the key, history is off.
+            startError = "Clipboard history is off: its encryption key is unavailable."
+            log.error("clipboard store unavailable: \(String(describing: error), privacy: .private)")
+            return
+        }
+        self.store = store
+        Paster.store = store
+        Paster.settings = settings
+        let monitor = ClipboardMonitor(store: store, settings: settings)
+        monitor.start()
+        self.monitor = monitor
+        panel = ClipboardPanelController(store: store)
+        sequence = PasteSequence(store: store, timeout: settings.sequenceTimeout)
 
-    public func prepareForQuit() {}
+        let defaults = settings.settings.defaults
+        HotKeyCenter.shared.bind(defaultsKey: ClipboardSettings.hotkeyKey.name, defaults: defaults) { [weak self] in
+            self?.panel?.toggle()
+        }
+        HotKeyCenter.shared.bind(defaultsKey: ClipboardSettings.sequenceHotkeyKey.name, defaults: defaults) { [weak self] in
+            self?.pasteNextInSequence()
+        }
+    }
 
-    public func settingsView() -> AnyView { AnyView(EmptyView()) }
+    public func prepareForQuit() {
+        monitor?.stop()
+        panel?.close()
+        store?.flush()
+    }
+
+    public func settingsView() -> AnyView {
+        AnyView(ClipboardSettingsView(settings: settings, store: store, startError: startError))
+    }
+
+    /// Opens the history panel (same as the hotkey).
+    public func showPanel() {
+        panel?.show()
+    }
+
+    private func pasteNextInSequence() {
+        guard let sequence else { return }
+        sequence.timeout = settings.sequenceTimeout
+        guard let entry = sequence.next() else {
+            NSSound.beep()
+            return
+        }
+        let front = NSWorkspace.shared.frontmostApplication
+        Paster.paste(entry, into: front)
+    }
 }
