@@ -87,11 +87,12 @@ public enum StorageRules {
              "Per-project Gradle cache. Recreated on the next build.", 10 * mb),
         rule("cargo-target", "Cargo target folder", .named("target", besideAnyOf: ["Cargo.toml"]), .safe,
              "Rust build output. Same as `cargo clean`.", 10 * mb),
-        rule("git-worktree", "Git worktree", .gitWorktree, .safe,
-             "Extra checkout of a repo. Commit or push its work, then `git worktree remove` it.", 10 * mb),
     ]
 
     static let yourCall: [StorageRule] = [
+        rule("git-worktree", "Git worktree", .gitWorktree, .yourCall,
+             "Extra checkout of a repo. It can hold uncommitted changes: commit or push them, then `git worktree remove` it.",
+             10 * mb),
         rule("xcode-archives", "Xcode Archives", .path("Library/Developer/Xcode/Archives"), .yourCall,
              "Old app builds you archived. Keep the latest; delete the rest in Xcode Organizer.", 100 * mb),
         rule("simulator-devices", "iOS Simulators", .path("Library/Developer/CoreSimulator/Devices"), .yourCall,

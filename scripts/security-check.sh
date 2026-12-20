@@ -23,7 +23,7 @@ UPSTREAM_RECTANGLE="${NOOK_UPSTREAM_RECTANGLE:-$ROOT/../Rectangle}"
 
 # Banned everywhere, comments included (PLAN 4.2). `system(` excludes `.system(`
 # (SwiftUI Font.system); Darwin.system is unavailable in Swift anyway.
-BANNED='URLSession|NSURLConnection|NSURLDownload|CFNetwork|import Network|NWConnection|NWListener|CFSocket|CFStream|NetService|MultipeerConnectivity|WKWebView|import WebKit|CloudKit|NSUbiquitous|NSXPCConnection|xpc_connection|SMJobBless|SMAppService\.(daemon|agent)|AuthorizationExecuteWithPrivileges|dlopen|dlsym|NSAppleScript|OSAScript|NSTask|posix_spawn|popen\(|(^|[^.[:alnum:]_])system\(|/bin/(sh|bash|zsh)|ScreenCaptureKit|CGWindowListCreateImage|Sparkle|SUUpdater|MQTT|NSLog\(|imageLiteralResourceName|NSUser(Unix|AppleScript|Automator)?Task|NSUserScriptTask|(^|[^[:alnum:]_])(execv|execve|execvp|execl|execlp|execle|fork|vfork)\('
+BANNED='URLSession|NSURLConnection|NSURLDownload|CFNetwork|import Network|NWConnection|NWListener|CFSocket|CFStream|NetService|MultipeerConnectivity|WKWebView|import WebKit|CloudKit|NSUbiquitous|NSXPCConnection|xpc_connection|SMJobBless|SMAppService\.(daemon|agent)|AuthorizationExecuteWithPrivileges|dlopen|dlsym|NSAppleScript|OSAScript|NSTask|posix_spawn|popen\(|(^|[^.[:alnum:]_])system\(|/bin/(sh|bash|zsh)|ScreenCaptureKit|CGWindowListCreateImage|Sparkle|SUUpdater|MQTT|NSLog\(|imageLiteralResourceName|NSUser(Unix|AppleScript|Automator)?Task|NSUserScriptTask|(^|[^[:alnum:]_])(execv|execve|execvp|execl|execlp|execle|fork|vfork)\(|NSClassFromString|NSSelectorFromString|@_silgen_name|CFBundleLoadExecutable|[Bb]undle(\([^)]*\))?\??\.load\(\)'
 
 URL_PATTERN='https?://'
 UPSTREAM_NAMES='vorssaint|rectangleapp|knollsoft|exelban|raycast'
@@ -119,6 +119,13 @@ self_test() {
     expect 1 "tapCreate outside EventMonitor" "printf 'CGEvent.tapCreate()\n' > Sources/WindowKit/Foo/Tap.swift"
     expect 1 "postToPid outside allowed sites" "printf 'e.postToPid(1)\n' > Sources/MemoryKit/Bad.swift"
     expect 1 "_AXUIElementGetWindow outside allowed sites" "printf '_AXUIElementGetWindow(e, &id)\n' > Sources/MemoryKit/Bad.swift"
+    expect 1 "NSClassFromString" "printf 'let c = NSClassFromString(n)\n' > Sources/NookCore/Bad.swift"
+    expect 1 "NSSelectorFromString" "printf 'let s = NSSelectorFromString(n)\n' > Sources/NookCore/Bad.swift"
+    expect 1 "@_silgen_name" "printf '@_silgen_name(\"f\") func f()\n' > Sources/NookCore/Bad.swift"
+    expect 1 "CFBundleLoadExecutable" "printf '_ = CFBundleLoadExecutable(b)\n' > Sources/NookCore/Bad.swift"
+    expect 1 "Bundle(path:).load()" "printf '_ = Bundle(path: p)?.load()\n' > Sources/NookCore/Bad.swift"
+    expect 1 "bundle.load() on a Bundle variable" "printf '_ = bundle.load()\n' > Sources/NookCore/Bad.swift"
+    expect 0 "unrelated .load() calls pass" "printf 'try store.load()\nview.loadView()\nlet b = Bundle.main.bundleURL\n' > Sources/NookCore/Load.swift"
     expect 1 "dlopen" "printf 'dlopen(nil, 0)\n' > Sources/NookCore/Bad.swift"
     expect 1 "/bin/sh" "printf 'let sh = \"/bin/sh\"\n' > Sources/NookCore/Bad.swift"
     expect 1 "system( call" "printf 'system(\"ls\")\n' > Sources/NookCore/Bad.swift"

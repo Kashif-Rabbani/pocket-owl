@@ -46,13 +46,14 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(Set(paths(r.safe)), [
             "Library/Developer/Xcode/DerivedData", "Library/Developer/Xcode/iOS DeviceSupport",
             "Library/Caches/Homebrew", "Library/Caches/com.google.Chrome",
-            "git/android/build", "git/android-wt",
+            "git/android/build",
         ])
         XCTAssertEqual(Set(paths(r.yourCall)), [
             "Library/Developer/Xcode/Archives", "Library/Application Support/Claude",
-            ".android/avd", ".claude/projects", "git/web/node_modules", "git/android",
+            ".android/avd", ".claude/projects", "git/web/node_modules", "git/android", "git/android-wt",
         ])
-        XCTAssertEqual(r.safe.first?.path, "git/android-wt", "sorted by size")
+        XCTAssertEqual(r.safe.first?.path, "Library/Developer/Xcode/DerivedData", "sorted by size")
+        XCTAssertTrue(r.yourCall.first { $0.path == "git/android-wt" }?.explanation.contains("uncommitted") ?? false)
         let chrome = r.safe.first { $0.path == "Library/Caches/com.google.Chrome" }
         XCTAssertEqual(chrome?.title, "App cache: com.google.Chrome")
         XCTAssertFalse(chrome?.explanation.isEmpty ?? true)

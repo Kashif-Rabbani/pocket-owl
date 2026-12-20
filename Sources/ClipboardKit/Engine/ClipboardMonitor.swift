@@ -11,7 +11,12 @@ public final class ClipboardMonitor {
     /// Source app at change time (bundle ID, name).
     private let frontmost: @MainActor () -> (bundleID: String?, name: String?)
     private var lastChangeCount: Int
+    /// Every app frontmost since the last processed change: the copy may have happened in any of them.
+    private var seenSinceLastChange: Set<String> = []
     private var timer: Timer?
+    private var activationObserver: NSObjectProtocol?
+    /// Test hook: runs after content is read, before the change count is re-checked.
+    var afterRead: (@MainActor () -> Void)?
     private let log = Log.make("clipboard.monitor")
 
     public init(store: ClipboardStore, settings: ClipboardSettings, pasteboard: NSPasteboard = .general,
@@ -21,6 +26,7 @@ public final class ClipboardMonitor {
         self.pasteboard = pasteboard
         self.frontmost = frontmost
         lastChangeCount = pasteboard.changeCount
+        resetSeen()
     }
 
     public static func frontmostApp() -> (bundleID: String?, name: String?) {
@@ -31,6 +37,13 @@ public final class ClipboardMonitor {
     public func start() {
         guard timer == nil else { return }
         lastChangeCount = pasteboard.changeCount
+        resetSeen()
+        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let id = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier
+            MainActor.assumeIsolated { self?.noteActivated(id) }
+        }
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { _ = self?.poll() }
         }
@@ -39,23 +52,50 @@ public final class ClipboardMonitor {
     public func stop() {
         timer?.invalidate()
         timer = nil
+        if let activationObserver { NSWorkspace.shared.notificationCenter.removeObserver(activationObserver) }
+        activationObserver = nil
+    }
+
+    func noteActivated(_ bundleID: String?) {
+        if let bundleID { seenSinceLastChange.insert(bundleID) }
+    }
+
+    private func resetSeen() {
+        seenSinceLastChange = Set([frontmost().bundleID].compactMap { $0 })
+    }
+
+    /// The bundle ID the policy judges: a disabled app seen since the last change wins over the current one. Pure.
+    static func policySource(current: String?, seenSinceLastChange: Set<String>, disabledApps: Set<String>) -> String? {
+        seenSinceLastChange.filter(disabledApps.contains).min() ?? current
     }
 
     /// Checks once. Returns the decision for a new change, nil if nothing changed.
     @discardableResult
     func poll() -> CaptureDecision? {
         let count = pasteboard.changeCount
-        guard count != lastChangeCount else { return nil }
-        lastChangeCount = count
+        guard count != lastChangeCount else {
+            resetSeen()
+            return nil
+        }
         let types = Set((pasteboard.types ?? []).map(\.rawValue))
         let source = frontmost()
+        let disabled = Set(settings.disabledApps)
+        let judged = Self.policySource(current: source.bundleID, seenSinceLastChange: seenSinceLastChange,
+                                       disabledApps: disabled)
         // Check types and source before reading any data.
-        let early = CapturePolicy.decide(types: types, sourceBundleID: source.bundleID, content: .text("x"),
-                                         disabledApps: Set(settings.disabledApps))
-        guard early == .record else { return early }
-        let content = Self.read(pasteboard, types: types)
-        let decision = CapturePolicy.decide(types: types, sourceBundleID: source.bundleID, content: content,
-                                            disabledApps: Set(settings.disabledApps))
+        var decision = CapturePolicy.decide(types: types, sourceBundleID: judged, content: .text("x"),
+                                            disabledApps: disabled)
+        var content: CaptureContent?
+        if decision == .record {
+            content = Self.read(pasteboard, types: types)
+            afterRead?()
+            // Changed while reading: the types and source checked above may not describe this data.
+            guard pasteboard.changeCount == count else { return nil }
+            decision = CapturePolicy.decide(types: types, sourceBundleID: judged, content: content,
+                                            disabledApps: disabled)
+        }
+        lastChangeCount = count
+        resetSeen()
         if decision == .record, let content {
             store.add(content, sourceBundleID: source.bundleID, sourceName: source.name)
         } else {

@@ -65,6 +65,48 @@ final class MonitorAndPasterTests: ClipboardTestCase {
         XCTAssertEqual(monitor.poll(), .record)
     }
 
+    func testMonitorSkipsCopyFromDisabledAppAfterQuickAppSwitch() throws {
+        let store = try makeStore()
+        source = ("com.apple.Passwords", "Passwords")
+        let monitor = makeMonitor(store)
+        XCTAssertNil(monitor.poll(), "Passwords frontmost at a no-change poll")
+        put("secret")
+        source = ("com.example.editor", "Editor") // Cmd-Tab within 0.5 s
+        XCTAssertEqual(monitor.poll(), .skipDisabledApp)
+
+        // Activation notification between polls also counts.
+        monitor.noteActivated("com.apple.keychainaccess")
+        put("secret2")
+        XCTAssertEqual(monitor.poll(), .skipDisabledApp)
+        XCTAssertTrue(store.entries.isEmpty)
+
+        put("fine")
+        XCTAssertEqual(monitor.poll(), .record, "seen set resets after each processed change")
+        XCTAssertEqual(store.entries.map(\.text), ["fine"])
+    }
+
+    func testPolicySourcePrefersDisabledSeenApp() {
+        let disabled: Set<String> = ["com.apple.Passwords"]
+        XCTAssertEqual(ClipboardMonitor.policySource(current: "a", seenSinceLastChange: ["a", "com.apple.Passwords"],
+                                                     disabledApps: disabled), "com.apple.Passwords")
+        XCTAssertEqual(ClipboardMonitor.policySource(current: "a", seenSinceLastChange: ["b"], disabledApps: disabled), "a")
+        XCTAssertNil(ClipboardMonitor.policySource(current: nil, seenSinceLastChange: [], disabledApps: disabled))
+    }
+
+    func testMonitorDiscardsContentChangedDuringRead() throws {
+        let store = try makeStore()
+        let monitor = makeMonitor(store)
+        put("first")
+        monitor.afterRead = { [unowned self] in
+            self.put("swapped", extraTypes: ["org.nspasteboard.ConcealedType"])
+        }
+        XCTAssertNil(monitor.poll(), "changeCount moved during the read: discard")
+        monitor.afterRead = nil
+        XCTAssertTrue(store.entries.isEmpty)
+        XCTAssertEqual(monitor.poll(), .skipSensitive, "next poll handles the new change")
+        XCTAssertTrue(store.entries.isEmpty)
+    }
+
     func testMonitorReadsFilesAndImages() throws {
         let store = try makeStore()
         let monitor = makeMonitor(store)

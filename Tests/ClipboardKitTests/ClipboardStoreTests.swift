@@ -80,6 +80,21 @@ final class ClipboardStoreTests: ClipboardTestCase {
         XCTAssertTrue(try makeStore().entries.isEmpty)
     }
 
+    func testCorruptIndexKeepsBlobsAndEarlierBadIndex() throws {
+        let store = try makeStore()
+        let image = try XCTUnwrap(store.add(.image(pngData(width: 3, height: 3)), sourceBundleID: nil, sourceName: nil))
+        store.flush()
+        let blob = store.blobsDir.appendingPathComponent("\(try XCTUnwrap(image.blobID).uuidString).bin")
+        try Data("garbage 1".utf8).write(to: store.indexURL)
+        XCTAssertTrue(try makeStore().entries.isEmpty)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: blob.path), "blobs kept when the index was moved aside")
+
+        try Data("garbage 2".utf8).write(to: store.indexURL)
+        _ = try makeStore()
+        XCTAssertEqual(try Data(contentsOf: store.badIndexURL), Data("garbage 1".utf8), "first bad index kept")
+        XCTAssertEqual(try Data(contentsOf: storeDir.appendingPathComponent("index.bad.1")), Data("garbage 2".utf8))
+    }
+
     func testDuplicateIsPromotedNotDuplicated() throws {
         let store = try makeStore()
         let first = try XCTUnwrap(store.add(.text("alpha"), sourceBundleID: nil, sourceName: nil))

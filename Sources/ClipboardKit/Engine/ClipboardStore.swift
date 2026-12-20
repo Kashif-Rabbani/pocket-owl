@@ -222,13 +222,26 @@ public final class ClipboardStore: ObservableObject {
                 throw error // No key is not corruption: never discard history for it.
             } catch {
                 log.error("index unreadable, moved aside: \(String(describing: error), privacy: .private)")
-                try? fm.removeItem(at: badIndexURL)
-                try? fm.moveItem(at: indexURL, to: badIndexURL)
+                try? fm.moveItem(at: indexURL, to: freeBadIndexURL())
                 entries = []
+                // The blobs may belong to the moved-aside index: keep them this session.
+                trim()
+                return
             }
         }
         removeOrphanBlobs()
         trim()
+    }
+
+    /// `index.bad`, else the first free `index.bad.N`. Never overwrites an earlier bad index.
+    private func freeBadIndexURL() -> URL {
+        var url = badIndexURL
+        var n = 0
+        while FileManager.default.fileExists(atPath: url.path) {
+            n += 1
+            url = directory.appendingPathComponent("index.bad.\(n)")
+        }
+        return url
     }
 
     private func blobURL(_ id: UUID) -> URL { blobsDir.appendingPathComponent("\(id.uuidString).bin") }
