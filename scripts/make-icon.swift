@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Draws the Nook app icon (DESIGN-v2.md section 4) and writes the AppIcon.appiconset PNGs + Contents.json.
+// Draws the Nook app icon ("living boxes": RAM bar, Keep Awake moon, clipboard) and writes the AppIcon.appiconset PNGs + Contents.json.
 // Run once; the output is committed:
 //   swift scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset
 import CoreGraphics
@@ -52,13 +52,25 @@ func master() -> CGImage {
     }
     ctx.restoreGState()
 
-    for (rect, hex) in [(CGRect(x: 276, y: 276, width: 216, height: 472), UInt32(0xF2F5F7)),
-                        (CGRect(x: 532, y: 276, width: 216, height: 216), 0x808991),
-                        (CGRect(x: 532, y: 532, width: 216, height: 216), 0xFFB23E)] {
-        ctx.addPath(CGPath(roundedRect: rect, cornerWidth: 48, cornerHeight: 48, transform: nil))
+    func box(_ rect: CGRect, _ hex: UInt32, radius: CGFloat = 48) {
+        ctx.addPath(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil))
         ctx.setFillColor(color(hex))
         ctx.fillPath()
     }
+    // "Living boxes": each tile is a feature.
+    // Tall tile: RAM bar, track plus a fill about 63% full.
+    box(CGRect(x: 276, y: 276, width: 216, height: 472), 0x3A4B5E)
+    box(CGRect(x: 276, y: 452, width: 216, height: 296), 0xF2F5F7)
+    // Top-right tile: Keep Awake moon, a crescent carved by an offset disc.
+    box(CGRect(x: 532, y: 276, width: 216, height: 216), 0x808991)
+    ctx.setFillColor(color(0x1B2530))
+    ctx.fillEllipse(in: CGRect(x: 572, y: 316, width: 136, height: 136))
+    ctx.setFillColor(color(0x808991))
+    ctx.fillEllipse(in: CGRect(x: 612, y: 296, width: 124, height: 124))
+    // Bottom-right tile: clipboard, two text lines.
+    box(CGRect(x: 532, y: 532, width: 216, height: 216), 0xFFB23E)
+    box(CGRect(x: 580, y: 600, width: 120, height: 26), 0x633806, radius: 13)
+    box(CGRect(x: 580, y: 654, width: 80, height: 26), 0x633806, radius: 13)
     guard let image = ctx.makeImage() else { fatalError("no image") }
     return image
 }
