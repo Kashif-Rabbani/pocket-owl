@@ -156,34 +156,11 @@ class VerticalEighthActionTests: XCTestCase {
         XCTAssertEqual(loaded?.modifierFlags, shortcut.modifierFlags)
     }
 
-    // Nook: still out of menus and drag snapping, but listed in the Shortcuts tab under "More".
-    func testVerticalEighthActionsAreHiddenFromMenuButListedUnderMore() throws {
+    // Nook: still out of menus and drag snapping, but listed in the Windows pane under "More layouts".
+    func testVerticalEighthActionsAreHiddenFromMenuButListedUnderMoreLayouts() {
         XCTAssertTrue(actions.allSatisfy(\.excludedFromMenu))
         XCTAssertTrue(actions.allSatisfy { !$0.isDragSnappable })
-
-        let controller = ShortcutsViewController()
-        _ = controller.view
-        let outlineView = try XCTUnwrap(findOutlineView(in: controller.view))
-        let rootCount = controller.outlineView(outlineView, numberOfChildrenOfItem: nil)
-
-        var found: [WindowAction] = []
-        func collect(from item: Any?) {
-            let count = controller.outlineView(outlineView, numberOfChildrenOfItem: item)
-            for index in 0..<count {
-                let child = controller.outlineView(outlineView, child: index, ofItem: item)
-                if let shortcut = child as? ShortcutItem, actions.contains(shortcut.action) {
-                    found.append(shortcut.action)
-                }
-                collect(from: child)
-            }
-        }
-
-        for index in 0..<rootCount {
-            collect(from: controller.outlineView(outlineView, child: index, ofItem: nil))
-        }
-
-        XCTAssertEqual(Set(found), Set(actions))
-        let moreActions = ShortcutsViewController.moreSections.flatMap(\.actions)
+        let moreActions = ShortcutGroups.more.flatMap(\.actions)
         XCTAssertTrue(actions.allSatisfy(moreActions.contains))
     }
 
@@ -214,14 +191,6 @@ class VerticalEighthActionTests: XCTestCase {
         defer { Defaults.subsequentExecutionMode.value = saved }
         Defaults.subsequentExecutionMode.value = mode
         body()
-    }
-
-    private func findOutlineView(in view: NSView) -> NSOutlineView? {
-        if let outlineView = view as? NSOutlineView { return outlineView }
-        for subview in view.subviews {
-            if let outlineView = findOutlineView(in: subview) { return outlineView }
-        }
-        return nil
     }
 }
 

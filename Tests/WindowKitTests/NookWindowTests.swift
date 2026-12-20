@@ -274,41 +274,30 @@ final class MASShortcutViewTests: XCTestCase {
 
 final class ShortcutSectionLayoutTests: XCTestCase {
 
-    func testSectionOrder() {
-        XCTAssertEqual(ShortcutsViewController.sections.map(\.title),
-                       ["Halves", "Corners", "Maximize & Size", "Displays", "Thirds", "Fourths", "Sixths", "Move"])
-        XCTAssertEqual(ShortcutsViewController.moreSections.map(\.title),
-                       ["Eighths", "Ninths", "Twelfths", "Sixteenths", "Other"])
+    private var all: [WindowAction] { (ShortcutGroups.inline + ShortcutGroups.more).flatMap(\.actions) }
+
+    func testGroupOrder() {
+        XCTAssertEqual(ShortcutGroups.inline.map(\.title), ["Halves", "Corners", "Maximize & Size", "Displays"])
+        XCTAssertEqual(ShortcutGroups.moreTitle, "More layouts")
+        XCTAssertEqual(ShortcutGroups.more.map(\.title),
+                       ["Thirds", "Fourths", "Sixths", "Move", "Eighths", "Ninths", "Twelfths", "Sixteenths", "Other"])
     }
 
+    /// The old Shortcuts tab listed every active action once (132 rows); the groups keep each one exactly once.
     func testEveryActionAppearsExactlyOnce() {
-        let all = (ShortcutsViewController.sections + ShortcutsViewController.moreSections).flatMap(\.actions)
+        XCTAssertEqual(all.count, 132)
         XCTAssertEqual(all.count, Set(all).count, "an action is listed twice")
         XCTAssertEqual(Set(all), Set(WindowAction.active))
     }
 
-    func testTableActionsAreInTheVisibleSections() {
-        let visible = Set(ShortcutsViewController.sections.flatMap(\.actions))
+    func testTableActionsAreInTheInlineGroups() {
+        let visible = Set(ShortcutGroups.inline.flatMap(\.actions))
         for action in WindowAction.active where action.spectacleDefault != nil {
-            XCTAssertTrue(visible.contains(action), "\(action.name) is hidden under More")
+            XCTAssertTrue(visible.contains(action), "\(action.name) is hidden under More layouts")
         }
-        XCTAssertEqual(ShortcutsViewController.sections[0].actions,
-                       [.leftHalf, .rightHalf, .centerHalf, .topHalf, .bottomHalf])
-        XCTAssertEqual(ShortcutsViewController.sections[3].actions, [.nextDisplay, .previousDisplay])
-        XCTAssertEqual(ShortcutsViewController.sections[7].actions, [.moveLeft, .moveRight, .moveUp, .moveDown])
-    }
-
-    func testRootGroupsAreFlatSectionsThenOneCollapsedMore() throws {
-        let groups = ShortcutsViewController.makeRootGroups()
-        XCTAssertEqual(groups.map(\.title), ShortcutsViewController.sections.map(\.title) + ["More"])
-        XCTAssertTrue(groups.dropLast().allSatisfy { !$0.isCollapsible })
-        let more = try XCTUnwrap(groups.last)
-        XCTAssertTrue(more.isCollapsible)
-        let subGroups = more.items.compactMap { $0 as? CategoryGroup }
-        XCTAssertEqual(subGroups.map(\.title), ShortcutsViewController.moreSections.map(\.title))
-        XCTAssertEqual(more.items.count, subGroups.count, "More holds only its titled sub-sections")
-        let halves = groups[0].items.compactMap { ($0 as? ShortcutItem)?.action }
-        XCTAssertEqual(halves, ShortcutsViewController.sections[0].actions)
+        XCTAssertEqual(ShortcutGroups.inline[0].actions, [.leftHalf, .rightHalf, .centerHalf, .topHalf, .bottomHalf])
+        XCTAssertEqual(ShortcutGroups.inline[3].actions, [.nextDisplay, .previousDisplay])
+        XCTAssertEqual(ShortcutGroups.more[3].actions, [.moveLeft, .moveRight, .moveUp, .moveDown])
     }
 
     func testRowsUseTheSettingsDisplayName() {
@@ -316,27 +305,67 @@ final class ShortcutSectionLayoutTests: XCTestCase {
         XCTAssertNil(WindowAction.leftHalf.settingsDisplayName)
         XCTAssertEqual(WindowAction.topLeftNinth.settingsDisplayName, "Ninths (3x3)")
     }
+
+    func testWindowsPaneCaptions() {
+        XCTAssertEqual(WindowSettingsText.shortcutsTitle, "Keyboard shortcuts")
+        XCTAssertEqual(WindowSettingsText.snapTitle, "Drag to screen edge")
+        XCTAssertEqual(WindowSettingsText.gridTitle, "What each edge does")
+        XCTAssertEqual(WindowSettingsText.advancedTitle, "Advanced")
+    }
+}
+
+/// The settings sources carry the renamed labels and none of the old ones.
+final class SettingsLabelTests: XCTestCase {
+
+    private static let renames: [(old: String, new: String)] = [
+        ("\"Repeated commands\"", "When you press the same shortcut again"),
+        ("Cyclic corner shortcuts expand", "Corner layouts grow"),
+        ("Animate footprint", "Animate the snap preview"),
+        ("\"Blur footprint\"", "Blur the snap preview"),
+        ("Liquid Glass for Blur footprint", "Use Liquid Glass"),
+        ("Snap before reaching screen edges", "Snap a little before the edge"),
+        ("Green stoplight button", "Green button maximizes instead of Full Screen"),
+        ("Recent apps area", "Space left for Stage Manager's app strip"),
+        ("Side Split Ratio", "Left/right and top/bottom split"),
+        ("Horizontal (L/R, %)", "Left / right split"),
+        ("Vertical (T/B, %)", "Top / bottom split"),
+        ("Preserve side axis size", "Halves keep the window's other dimension"),
+        ("Fit remaining space on side actions", "Fill the space beside a snapped window"),
+        ("Offset window position on overlap", "Offset windows that land on top of each other"),
+        ("Remove keyboard shortcut restrictions", "Allow any key combination"),
+        ("Width Step (px)", "Larger/Smaller width step"),
+        ("Restore Default Shortcuts & Snap Areas", "Restore Defaults…"),
+        ("\"Shortcuts…\"", "\"Customize…\""),
+        ("Switch starts", "Default duration"),
+        ("Update history after action", "Move used items to the top"),
+    ]
+
+    private static let sourceFiles = [
+        "WindowKit/SettingsWindow/WindowSettingsView.swift",
+        "WindowKit/QuickLayoutView.swift",
+        "KeepAwakeKit/UI/KeepAwakeSettingsView.swift",
+        "ClipboardKit/UI/ClipboardSettingsView.swift",
+    ]
+
+    func testRenamedLabelsReplaceTheOldOnes() throws {
+        let sources = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources")
+        let text = try Self.sourceFiles
+            .map { try String(contentsOf: sources.appendingPathComponent($0), encoding: .utf8) }
+            .joined(separator: "\n")
+        for rename in Self.renames {
+            XCTAssertTrue(text.contains(rename.new), "missing \(rename.new)")
+            XCTAssertFalse(text.contains(rename.old), "old label \(rename.old) is still shown")
+        }
+    }
 }
 
 @MainActor
 final class WindowFeatureTests: XCTestCase {
 
-    func testSettingsTabsInOrderWithValidSymbols() {
-        let tabs = WindowFeature.shared.settingsTabs()
-        XCTAssertEqual(tabs.map(\.title), ["Shortcuts", "Snap Areas", "Behavior", "Window Settings"])
-        for tab in tabs {
-            XCTAssertNotNil(NSImage(systemSymbolName: tab.symbol, accessibilityDescription: nil), tab.symbol)
-        }
-    }
-
-    func testShortcutsTabBuildsTheSectionedOutline() {
-        let controller = WindowFeature.shared.settingsTabs()[0].makeViewController()
-        XCTAssertTrue(controller is ShortcutsViewController)
-        _ = controller.view
-        let outline = (controller as? ShortcutsViewController).map { vc in
-            vc.outlineView(NSOutlineView(), numberOfChildrenOfItem: nil)
-        }
-        XCTAssertEqual(outline, ShortcutsViewController.sections.count + 1)
+    func testSettingsViewBuilds() {
+        _ = WindowFeature.shared.settingsView()
     }
 
     func testMissingAssetFallsBackToAnEmptyImage() {

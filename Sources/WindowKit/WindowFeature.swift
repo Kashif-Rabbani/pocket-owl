@@ -39,14 +39,9 @@ public final class WindowFeature {
         Notification.Name.windowSnapping.post(object: false)
     }
 
-    /// Shortcuts, Snap Areas, Behavior, Window Settings.
-    public func settingsTabs() -> [SettingsTab] {
-        [
-            SettingsTab(title: "Shortcuts", symbol: "keyboard") { ShortcutsViewController() },
-            SettingsTab(title: "Snap Areas", symbol: "rectangle.split.2x2") { SnapAreaSettingsViewController() },
-            SettingsTab(title: "Behavior", symbol: "slider.horizontal.3") { BehaviorSettingsViewController() },
-            SettingsTab(title: "Window Settings", symbol: "macwindow") { AppSettingsViewController() },
-        ]
+    /// The Windows pane of the settings window: shortcuts, drag snapping and advanced options.
+    public func settingsView() -> AnyView {
+        AnyView(WindowSettingsView())
     }
 
     /// The popover's 6x2 grid, in display order.

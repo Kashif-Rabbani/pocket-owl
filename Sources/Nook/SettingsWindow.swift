@@ -6,30 +6,29 @@ import NookCore
 import SwiftUI
 import WindowKit
 
-/// Toolbar-style settings: General, Keep Awake, Clipboard, then the window-management tabs.
+/// Which pane the settings window shows; set from `show(tab:)`.
+@MainActor @Observable
+final class SettingsSelection {
+    var pane: SettingsPaneID = .general
+}
+
+/// Fixed-size settings window: a sidebar of five panes, each one scrolling Form.
 @MainActor
 final class SettingsWindowController: NSWindowController {
     static let shared = SettingsWindowController()
+    static let size = NSSize(width: 760, height: 560)
+
+    private let selection = SettingsSelection()
 
     private init() {
-        let tabs = SettingsTabsController()
-        tabs.tabStyle = .toolbar
-        let builtIn: [SettingsTab] = [
-            SettingsTab(title: "General", symbol: "gearshape") { hosting(GeneralSettingsView()) },
-            SettingsTab(title: "Keep Awake", symbol: "cup.and.saucer") { hosting(KeepAwakeFeature.shared.settingsView()) },
-            SettingsTab(title: "Clipboard", symbol: "doc.on.clipboard") { hosting(ClipboardFeature.shared.settingsView()) },
-        ]
-        for tab in builtIn + WindowFeature.shared.settingsTabs() {
-            let vc = tab.makeViewController()
-            vc.title = tab.title
-            let item = NSTabViewItem(viewController: vc)
-            item.label = tab.title
-            item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
-            tabs.addTabViewItem(item)
-        }
-        let window = NSWindow(contentViewController: tabs)
-        window.styleMask = [.titled, .closable, .miniaturizable]
-        window.toolbarStyle = .preference
+        let host = NSHostingController(rootView: SettingsRootView(selection: selection))
+        host.sizingOptions = []
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: Self.size),
+                              styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+                              backing: .buffered, defer: false)
+        window.contentViewController = host
+        window.setContentSize(Self.size)
+        window.title = "Nook Settings"
         window.isReleasedWhenClosed = false
         super.init(window: window)
     }
@@ -37,46 +36,44 @@ final class SettingsWindowController: NSWindowController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    /// `tab` selects a tab by its title, e.g. "Shortcuts".
+    /// `tab` names a pane ("Clipboard") or an old tab title ("Shortcuts" opens Windows).
     func show(tab: String? = nil) {
-        let tabs = contentViewController as? SettingsTabsController
-        if let tab, let tabs, let index = tabs.tabViewItems.firstIndex(where: { $0.label == tab }) {
-            tabs.selectedTabViewItemIndex = index
-        }
-        tabs?.fitWindow(animate: false)
-        window?.center()
+        if let tab, let pane = SettingsPaneID(tab: tab) { selection.pane = pane }
+        if window?.isVisible != true { window?.center() }
         NSApp.activate()
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
     }
 }
 
-@MainActor private func hosting<V: View>(_ view: V) -> NSViewController {
-    let vc = NSHostingController(rootView: view)
-    vc.sizingOptions = [.preferredContentSize]
-    return vc
-}
+struct SettingsRootView: View {
+    @Bindable var selection: SettingsSelection
 
-/// Sizes the window to the selected tab (upstream's settings window controller is not ported).
-final class SettingsTabsController: NSTabViewController {
-    override func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
-        super.tabView(tabView, didSelect: tabViewItem)
-        fitWindow(animate: true)
+    var body: some View {
+        NavigationSplitView {
+            List(SettingsPaneID.allCases, selection: Binding(get: { selection.pane },
+                                                             set: { if let pane = $0 { selection.pane = pane } })) { pane in
+                Label(pane.title, systemImage: pane.symbol).tag(pane)
+            }
+            .navigationSplitViewColumnWidth(190)
+            .toolbar(removing: .sidebarToggle)
+        } detail: {
+            SettingsPane(title: selection.pane.title, subtitle: selection.pane.subtitle) {
+                content(for: selection.pane)
+            }
+            .id(selection.pane)
+        }
+        .frame(width: SettingsWindowController.size.width, height: SettingsWindowController.size.height)
     }
 
-    func fitWindow(animate: Bool) {
-        guard let window = view.window,
-              let vc = tabViewItems[safe: selectedTabViewItemIndex]?.viewController else { return }
-        var size = vc.preferredContentSize
-        if size.width < 1 || size.height < 1 { size = vc.view.fittingSize }
-        guard size.width >= 1, size.height >= 1 else { return }
-        window.title = vc.title ?? "Settings"
-        var frame = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
-        frame.origin = NSPoint(x: window.frame.minX, y: window.frame.maxY - frame.height)  // keep top edge
-        window.setFrame(frame, display: true, animate: animate && window.isVisible)
+    @ViewBuilder
+    private func content(for pane: SettingsPaneID) -> some View {
+        switch pane {
+        case .general: GeneralSettingsView()
+        case .keepAwake: KeepAwakeFeature.shared.settingsView()
+        case .clipboard: ClipboardFeature.shared.settingsView()
+        case .windows: WindowFeature.shared.settingsView()
+        case .about: AboutSettingsView()
+        }
     }
-}
-
-private extension Array {
-    subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
 }

@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import AppKit
+import SwiftUI
+
+struct AboutSettingsView: View {
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Version", value: Self.version)
+            }
+            Section("Licenses") {
+                Text(Self.licenses)
+                    .font(.system(.caption, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "dev"
+        let build = info?["CFBundleVersion"] as? String
+        return build.map { "\(short) (\($0))" } ?? short
+    }
+
+    /// Full NOTICE when shipped as a data asset named "NOTICE"; otherwise this summary.
+    static var licenses: String {
+        if let data = NSDataAsset(name: "NOTICE")?.data, let text = String(data: data, encoding: .utf8) {
+            return text
+        }
+        return """
+        Nook is licensed under the GNU General Public License, version 3 or later.
+
+        Includes code ported from or derived from:
+        • Rectangle: MIT License, Copyright (c) 2019-2026 Ryan Hanson; based on Spectacle, Copyright (c) 2017 Eric Czarny.
+        • Stats: MIT License, Copyright (c) 2019 Serhiy Mytrovtsiy.
+        • A GPL-3.0-or-later utilities project (Keep Awake, disk card, clipboard behavior).
+
+        Full notices and license texts: NOTICE and LICENSE in the source repository.
+        """
+    }
+}

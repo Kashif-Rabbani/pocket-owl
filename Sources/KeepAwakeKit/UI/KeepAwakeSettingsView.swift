@@ -16,7 +16,7 @@ struct KeepAwakeSettingsView: View {
                     ShortcutField(prefs: prefs)
                         .frame(width: 140, height: 22)
                 }
-                Picker("Switch starts", selection: prefs.binding(KeepAwakeKeys.duration)) {
+                Picker("Default duration", selection: prefs.binding(KeepAwakeKeys.duration)) {
                     ForEach(KeepAwakeKeys.durations, id: \.self) { minutes in
                         Text(minutes == 0 ? "Until turned off" : KeepAwakeSession.chipTitle(minutes: minutes)).tag(minutes)
                     }
@@ -29,27 +29,23 @@ struct KeepAwakeSettingsView: View {
                 }
                 .disabled(!prefs[KeepAwakeKeys.jiggle])
             }
-            Section("Battery protection") {
+            Section {
                 Picker("Stop when battery is at", selection: prefs.binding(KeepAwakeKeys.batteryCutoff)) {
                     ForEach(KeepAwakeKeys.batteryCutoffs, id: \.self) { percent in
                         Text(percent == 0 ? "Never" : "\(percent)%").tag(percent)
                     }
                 }
+            } header: {
+                Text("Battery protection")
+            } footer: {
                 Text("Keeps a forgotten session from draining the battery.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Section("Closed lid") {
+            Section {
                 Toggle("Keep going with the lid closed", isOn: $awake.clamshellPreferred)
                     .disabled(awake.clamshellSetupInProgress)
-                Text("Fully disables sleep while Keep Awake is active, and is reverted when the session ends or Nook quits. The first use asks for the administrator password once to install a rule at \(ClamshellRule.rulePath) that allows only “pmset disablesleep 1” and “pmset disablesleep 0” for your user. Prefer using it plugged in.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    Text(awake.passwordlessClamshell ? "Rule installed" : "Rule not installed")
-                        .foregroundStyle(.secondary)
-                    Spacer()
+                LabeledContent {
                     Button("Remove rule…") {
                         removing = true
                         awake.removeClamshellRule { _ in
@@ -58,10 +54,21 @@ struct KeepAwakeSettingsView: View {
                         }
                     }
                     .disabled(removing || !(awake.passwordlessClamshell || awake.clamshellRuleFilePresent))
+                } label: {
+                    Text(awake.passwordlessClamshell ? "Rule installed" : "Rule not installed")
+                        .foregroundStyle(.secondary)
                 }
+            } header: {
+                Text("Closed lid")
+            } footer: {
+                Text("Fully disables sleep while Keep Awake is active, and is reverted when the session ends or Nook quits. The first use asks for the administrator password once to install a rule at \(ClamshellRule.rulePath) that allows only “pmset disablesleep 1” and “pmset disablesleep 0” for your user. Prefer using it plugged in.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
+        .toggleStyle(.switch)
+        .pickerStyle(.menu)
         .onAppear { awake.refreshPasswordlessStatus() }
     }
 }

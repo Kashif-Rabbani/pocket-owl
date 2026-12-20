@@ -4,28 +4,6 @@
 import SwiftUI
 import Combine
 
-class SnapAreaSettingsViewController: NSViewController {
-    private var hostingController: NSHostingController<SnapAreaSettingsView>!
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-
-        let swiftUIView = SnapAreaSettingsView()
-        hostingController = NSHostingController(rootView: swiftUIView)
-        
-        addChild(hostingController)
-        hostingController.view.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(hostingController.view)
-        
-        NSLayoutConstraint.activate([
-            hostingController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            hostingController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            hostingController.view.topAnchor.constraint(equalTo: view.topAnchor),
-            hostingController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        ])
-    }
-}
-
 // MARK: - ViewModel
 
 @Observable
@@ -212,87 +190,6 @@ final class SnapAreaViewModel {
             snapAreaConfig = SnapAreaConfig(action: action)
         }
         SnapAreaModel.instance.setConfig(type: orientation, directional: directional, snapAreaConfig: snapAreaConfig)
-    }
-}
-
-// MARK: - Main Snap Area View
-
-struct SnapAreaSettingsView: View {
-    @State private var viewModel = SnapAreaViewModel()
-
-    private var landscapeHeaderTitle: String {
-        viewModel.isPortraitConnected ? String(localized: "Landscape Snap Areas") : String(localized: "Snap Areas")
-    }
-    
-    var body: some View {
-        Form {
-            // General Toggles
-            Section {
-                Toggle("Snap windows by dragging", isOn: $viewModel.windowSnapping)
-                Toggle("Restore window size when unsnapped", isOn: $viewModel.unsnapRestore)
-                Toggle("Also restore windows resized with Larger or Smaller", isOn: $viewModel.unsnapRestoreFromSizeChange)
-                    .disabled(!viewModel.unsnapRestore)
-            }
-            
-            // Customization Options
-            Section {
-                Toggle("Haptic feedback", isOn: $viewModel.hapticFeedback)
-                Toggle("Animate footprint", isOn: $viewModel.animateFootprint)
-                if !viewModel.reduceTransparency {
-                    Toggle("Blur footprint", isOn: $viewModel.footprintBlur)
-
-                    if viewModel.footprintBlur {
-                        if #available(macOS 26, *) {
-                            Toggle("Liquid Glass for Blur footprint", isOn: $viewModel.liquidGlassForBlurFootprint)
-                                .padding(.leading, 16)
-                                .accessibilityIdentifier("liquidGlassForBlurFootprint")
-                        }
-                        Picker("Blur appearance", selection: $viewModel.blurAppearance) {
-                            Text("Follow System").tag(BlurAppearance.system)
-                            Text("Light").tag(BlurAppearance.light)
-                            Text("Dark").tag(BlurAppearance.dark)
-                        }
-                    }
-                }
-                
-                Toggle("Snap before reaching screen edges", isOn: $viewModel.snapBeforeReachingEdges)
-
-                if viewModel.showMissionControlDragging {
-                    Toggle("Prevent Mission Control from triggering while dragging", isOn: $viewModel.preventMissionControlDragging)
-                }
-            }
-            
-            // Landscape Inline Section
-            Section {
-                SnapAreaGridView(viewModel: viewModel, orientation: .landscape)
-            } header: {
-                Label(landscapeHeaderTitle, systemImage: "rectangle.inset.filled")
-                    .font(.headline)
-            }
-            
-            // Portrait Inline Section (Wrapped in Group for proper Form structural updates)
-            Group {
-                if viewModel.isPortraitConnected {
-                    Section {
-                        SnapAreaGridView(viewModel: viewModel, orientation: .portrait)
-                    } header: {
-                        Label("Portrait Snap Areas", systemImage: "rectangle.portrait.inset.filled")
-                            .font(.headline)
-                    }
-                }
-            }
-        }
-        .formStyle(.grouped)
-        .frame(minHeight: 400)
-        .frame(width: 500)
-        .animation(.easeInOut(duration: 0.2), value: viewModel.footprintBlur)
-        .animation(.easeInOut(duration: 0.2), value: viewModel.isPortraitConnected)
-        .onChange(of: viewModel.reduceTransparency) { _, _ in
-            Notification.Name.snapAreaSettingsNeedsResize.post()
-        }
-        .onChange(of: viewModel.isPortraitConnected) { oldValue, isConnected in
-            Notification.Name.snapAreaSettingsNeedsResize.post(object:isConnected)
-        }
     }
 }
 

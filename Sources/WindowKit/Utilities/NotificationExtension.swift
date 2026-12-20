@@ -22,7 +22,6 @@ extension Notification.Name {
     static let defaultSnapAreas = Notification.Name("defaultSnapAreas")
     static let showAdditionalSizesInMenuChanged = Notification.Name("showAdditionalSizesInMenuChanged")
     static let shortcutRecording = Notification.Name("shortcutRecording")
-    static let snapAreaSettingsNeedsResize = Notification.Name("snapAreaSettingsNeedsResize")
 
     func post(
         center: NotificationCenter = NotificationCenter.default,

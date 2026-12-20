@@ -94,3 +94,29 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(settings[key], def)
     }
 }
+
+final class SettingsPaneIDTests: XCTestCase {
+
+    func testFivePanesInOrderWithTitlesAndSymbols() {
+        XCTAssertEqual(SettingsPaneID.allCases.map(\.title), ["General", "Keep Awake", "Clipboard", "Windows", "About"])
+        XCTAssertEqual(SettingsPaneID.allCases.map(\.symbol),
+                       ["gearshape", "cup.and.saucer", "doc.on.clipboard", "rectangle.split.2x2", "info.circle"])
+        XCTAssertEqual(SettingsPaneID.windows.subtitle, "Arrange windows with the keyboard or by dragging.")
+        for pane in SettingsPaneID.allCases {
+            XCTAssertNotNil(NSImage(systemSymbolName: pane.symbol, accessibilityDescription: nil), pane.symbol)
+            XCTAssertFalse(pane.subtitle.isEmpty)
+        }
+    }
+
+    func testTabNamesMapToPanes() {
+        for pane in SettingsPaneID.allCases {
+            XCTAssertEqual(SettingsPaneID(tab: pane.title), pane)
+            XCTAssertEqual(SettingsPaneID(tab: pane.rawValue), pane)
+        }
+        for legacy in ["Shortcuts", "Snap Areas", "Behavior", "Window Settings"] {
+            XCTAssertEqual(SettingsPaneID(tab: legacy), .windows, legacy)
+        }
+        XCTAssertNil(SettingsPaneID(tab: "Nope"))
+        XCTAssertNil(SettingsPaneID(tab: ""))
+    }
+}

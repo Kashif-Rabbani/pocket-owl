@@ -42,7 +42,7 @@ struct QuickLayoutView: View {
                                maximize: ShortcutCycle.shortcut(for: .maximize)?.description))
                 .lineLimit(1)
             Spacer(minLength: 4)
-            Button("Shortcuts…", action: openShortcuts)
+            Button("Customize…", action: openShortcuts)
                 .buttonStyle(.borderless)
         }
         .font(.system(size: 10))

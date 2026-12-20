@@ -69,7 +69,7 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 14) {
             section("Keep Awake", symbol: "cup.and.saucer") { keepAwake }
             section("Windows", symbol: "rectangle.split.2x2") {
-                card(WindowFeature.shared.quickLayoutView(target: target, openShortcuts: { openSettings("Shortcuts") }))
+                card(WindowFeature.shared.quickLayoutView(target: target, openShortcuts: { openSettings("Windows") }))
             }
             section("Clipboard", symbol: "doc.on.clipboard",
                     action: ("Open history" + (ClipboardFeature.shared.historyHotkeyText.map { " " + $0 } ?? ""), {

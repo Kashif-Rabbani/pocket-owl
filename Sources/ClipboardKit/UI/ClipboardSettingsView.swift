@@ -29,14 +29,13 @@ struct ClipboardSettingsView: View {
                     Label(startError, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                 }
             }
-            Section("Clipboard History") {
+            Section {
                 LabeledContent("Open history") {
                     ShortcutField(settings: settings.settings, key: ClipboardSettings.hotkeyKey)
+                        .frame(width: 140, height: 22)
                 }
-                Toggle("Update history after action", isOn: $updateHistory)
+                Toggle("Move used items to the top", isOn: $updateHistory)
                     .onChange(of: updateHistory) { _, v in settings.updateHistoryAfterAction = v }
-                Text("Copied or pasted items move to the top of the history.")
-                    .font(.caption).foregroundStyle(.secondary)
                 Picker("Keep history for", selection: $retentionDays) {
                     ForEach(Self.withCurrent(retentionDays, Self.retentionChoices.map { ($0.days, $0.title) }, unit: "Days"),
                             id: \.0) { Text($0.1).tag($0.0) }
@@ -48,20 +47,28 @@ struct ClipboardSettingsView: View {
                     }
                 }
                 .onChange(of: maxItems) { _, v in settings.maxItems = v; store?.trim() }
+            } header: {
+                Text("Clipboard History")
+            } footer: {
+                Text("Copied or pasted items move to the top of the history.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            Section("Paste Sequentially") {
-                Text("Each press pastes the next older entry.").font(.caption).foregroundStyle(.secondary)
+            Section {
                 LabeledContent("Shortcut") {
                     ShortcutField(settings: settings.settings, key: ClipboardSettings.sequenceHotkeyKey)
+                        .frame(width: 140, height: 22)
                 }
                 Picker("Sequence timeout", selection: $sequenceTimeout) {
                     ForEach(Self.withCurrent(sequenceTimeout, Self.timeoutChoices.map { ($0.seconds, $0.title) }, unit: "Seconds"),
                             id: \.0) { Text($0.1).tag($0.0) }
                 }
                 .onChange(of: sequenceTimeout) { _, v in settings.sequenceTimeout = TimeInterval(v) }
+            } header: {
+                Text("Paste Sequentially")
+            } footer: {
+                Text("Each press pastes the next older entry.").font(.caption).foregroundStyle(.secondary)
             }
-            Section("Disabled Applications") {
-                Text("Nothing copied in these apps is recorded.").font(.caption).foregroundStyle(.secondary)
+            Section {
                 ForEach(disabledApps, id: \.self) { bundleID in
                     HStack {
                         if let icon = AppIcons.icon(bundleID: bundleID) {
@@ -78,6 +85,10 @@ struct ClipboardSettingsView: View {
                     }
                 }
                 Button("Add App…", action: addApp)
+            } header: {
+                Text("Disabled Applications")
+            } footer: {
+                Text("Nothing copied in these apps is recorded.").font(.caption).foregroundStyle(.secondary)
             }
             Section {
                 Button("Clear History…", role: .destructive) {
@@ -90,12 +101,14 @@ struct ClipboardSettingsView: View {
                     }
                 }
                 .disabled(store == nil)
+            } footer: {
                 Text("History stays on this Mac, encrypted with a key kept in your login Keychain. It is never synced.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .frame(minWidth: 480, minHeight: 520)
+        .toggleStyle(.switch)
+        .pickerStyle(.menu)
         .onAppear(perform: load)
     }
 
