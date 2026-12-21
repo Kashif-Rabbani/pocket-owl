@@ -109,6 +109,10 @@ Light, dark or match the system; a solid or translucent popover; launch at login
 
 The app is signed with a Developer ID and notarized by Apple, so it opens without warnings.
 
+To uninstall, quit Pocket Owl and move it to the Trash. If you turned on "Keep going with the lid closed", turn it off first so the app removes its sudoers rule, or delete `/etc/sudoers.d/pocketowl-clamshell` yourself.
+
+> **Disclaimer:** Pocket Owl is a personal project, provided as is, without warranty of any kind, under the GPL-3.0 (see sections 15 and 16 of [`LICENSE`](LICENSE)). You install and use it at your own risk.
+
 ## Private by design
 
 - **No network code at all.** No updater, telemetry, crash reporter, URL scheme, XPC service or helper. A script fails the build if any appears (`scripts/security-check.sh`, `scripts/verify-build.sh`).
@@ -167,4 +171,4 @@ Pocket Owl started from four open-source Mac apps, cut down to the parts I use a
 
 ## License
 
-GPL-3.0-or-later. See [`LICENSE`](LICENSE).
+GPL-3.0-or-later. See [`LICENSE`](LICENSE). Provided as is, without warranty of any kind; use at your own risk.
