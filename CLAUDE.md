@@ -5,7 +5,7 @@ open-source apps down to the features the owner uses: Keep Awake (with closed-li
 bar and a RAM popup with quit, disk card and Storage Analyzer, Rectangle-style window layouts (16
 shortcuts), and clipboard history on ⇧⌘Space. Hidden Bar was dropped on purpose (on macOS 27 it only
 works through a private exam-mode API that breaks the clock, Notification Center and the mic/camera
-indicator). Repo: github.com/Kashif-Rabbani/pocket-owl (private).
+indicator). Repo: github.com/Kashif-Rabbani/pocket-owl (public).
 
 ## Hard rules
 
